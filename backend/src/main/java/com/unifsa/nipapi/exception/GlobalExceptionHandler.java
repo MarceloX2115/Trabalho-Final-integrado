@@ -92,6 +92,17 @@ public class GlobalExceptionHandler {
         return responder(HttpStatus.CONFLICT, "A operação conflita com dados já existentes", request);
     }
 
+    @ExceptionHandler(ServicoModeloIndisponivelException.class)
+    public ResponseEntity<ErroResposta> tratarModeloIndisponivel(ServicoModeloIndisponivelException ex, HttpServletRequest request) {
+        return responder(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(RespostaModeloInvalidaException.class)
+    public ResponseEntity<ErroResposta> tratarRespostaModeloInvalida(RespostaModeloInvalidaException ex, HttpServletRequest request) {
+        log.warn("Resposta inválida do serviço do modelo: {}", ex.getMessage());
+        return responder(HttpStatus.BAD_GATEWAY, ex.getMessage(), request);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErroResposta> tratarErroInesperado(Exception ex, HttpServletRequest request) {
         log.error("Erro inesperado em {}", request.getRequestURI(), ex);

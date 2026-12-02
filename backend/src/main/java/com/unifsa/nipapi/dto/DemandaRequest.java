@@ -17,9 +17,11 @@ public record DemandaRequest(
         @Size(max = 150, message = "O assunto deve ter no máximo 150 caracteres")
         String assunto,
 
-        @Schema(example = "Assistencial", description = "Natureza da NIP")
+        @Schema(example = "Assistencial", description = "Natureza da NIP",
+                allowableValues = {"Assistencial", "Não Assistencial"})
         @NotBlank(message = "A natureza da NIP é obrigatória")
-        @Size(max = 60, message = "A natureza da NIP deve ter no máximo 60 caracteres")
+        @Pattern(regexp = "Assistencial|Não Assistencial",
+                message = "A natureza da NIP deve ser 'Assistencial' ou 'Não Assistencial'")
         String naturezaNip,
 
         @Schema(example = "Coletivo empresarial", description = "Tipo de plano do beneficiário")

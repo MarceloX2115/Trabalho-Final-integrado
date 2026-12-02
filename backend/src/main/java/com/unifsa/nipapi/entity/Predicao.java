@@ -2,6 +2,8 @@ package com.unifsa.nipapi.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -39,8 +41,9 @@ public class Predicao {
     @JoinColumn(name = "usuario_id", nullable = false, updatable = false)
     private Usuario usuario;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 60, updatable = false)
-    private String resultado;
+    private ResultadoPredicao resultado;
 
     @Column(nullable = false, precision = 5, scale = 4, updatable = false)
     private BigDecimal probabilidade;

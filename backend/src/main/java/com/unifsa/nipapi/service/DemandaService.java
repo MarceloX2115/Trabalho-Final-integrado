@@ -46,11 +46,23 @@ public class DemandaService {
 
     @Transactional(readOnly = true)
     public DemandaResponse buscar(Long id, UsuarioAutenticado usuarioAutenticado) {
+        return DemandaResponse.de(carregarComPermissaoDeLeitura(id, usuarioAutenticado));
+    }
+
+    @Transactional(readOnly = true)
+    public DemandaAnalise carregarComPermissaoDeLeitura(Long id, UsuarioAutenticado usuarioAutenticado) {
         DemandaAnalise demanda = buscarExistente(id);
         if (!usuarioAutenticado.isGestor()) {
             garantirQueEhResponsavel(demanda, usuarioAutenticado);
         }
-        return DemandaResponse.de(demanda);
+        return demanda;
+    }
+
+    @Transactional(readOnly = true)
+    public DemandaAnalise carregarComPermissaoDeAlteracao(Long id, UsuarioAutenticado usuarioAutenticado) {
+        DemandaAnalise demanda = buscarExistente(id);
+        garantirQueEhResponsavel(demanda, usuarioAutenticado);
+        return demanda;
     }
 
     @Transactional
