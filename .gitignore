@@ -1,0 +1,12 @@
+data/
+*.csv
+*.xls
+*.xlsx
+.env
+target/
+.idea/
+.vscode/
+__pycache__/
+.ipynb_checkpoints/
+node_modules/
+dist/
