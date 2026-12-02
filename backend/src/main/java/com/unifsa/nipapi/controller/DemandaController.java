@@ -1,0 +1,113 @@
+package com.unifsa.nipapi.controller;
+
+import com.unifsa.nipapi.dto.DemandaRequest;
+import com.unifsa.nipapi.dto.DemandaResponse;
+import com.unifsa.nipapi.dto.ErroResposta;
+import com.unifsa.nipapi.security.OpenApiConfig;
+import com.unifsa.nipapi.security.UsuarioAutenticado;
+import com.unifsa.nipapi.service.DemandaService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/demandas")
+@RequiredArgsConstructor
+@Tag(name = "Demandas", description = "CRUD de demandas NIP. OPERADOR acessa só as próprias; GESTOR vê todas. Exigem login.")
+@SecurityRequirement(name = OpenApiConfig.ESQUEMA_BEARER)
+@ApiResponse(responseCode = "401", description = "Token ausente, inválido ou expirado",
+        content = @Content(schema = @Schema(implementation = ErroResposta.class)))
+public class DemandaController {
+
+    private static final String EXEMPLO_ERRO_400 = """
+            {"timestamp":"2026-12-02T19:30:00-03:00","status":400,"erro":"Bad Request","mensagem":"Dados inválidos","caminho":"/demandas","campos":[{"campo":"uf","mensagem":"A UF deve ser uma das 27 siglas de unidades federativas do Brasil"}]}""";
+    private static final String EXEMPLO_ERRO_403 = """
+            {"timestamp":"2026-12-02T19:30:00-03:00","status":403,"erro":"Forbidden","mensagem":"Você só pode acessar ou alterar as demandas que cadastrou","caminho":"/demandas/7"}""";
+    private static final String EXEMPLO_ERRO_404 = """
+            {"timestamp":"2026-12-02T19:30:00-03:00","status":404,"erro":"Not Found","mensagem":"Demanda 7 não encontrada","caminho":"/demandas/7"}""";
+    private static final String EXEMPLO_ERRO_409 = """
+            {"timestamp":"2026-12-02T19:30:00-03:00","status":409,"erro":"Conflict","mensagem":"A demanda 7 não pode ser excluída porque já possui 2 predição(ões) registrada(s)","caminho":"/demandas/7"}""";
+
+    private final DemandaService demandaService;
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Cadastra uma demanda", description = "O responsável pela demanda é o usuário do token.")
+    @ApiResponse(responseCode = "201", description = "Demanda cadastrada")
+    @ApiResponse(responseCode = "400", description = "Dados inválidos", content = @Content(
+            schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_400)))
+    public DemandaResponse criar(@Valid @RequestBody DemandaRequest dados,
+                                 @AuthenticationPrincipal UsuarioAutenticado usuario) {
+        return demandaService.criar(dados, usuario);
+    }
+
+    @GetMapping
+    @Operation(summary = "Lista demandas", description = "OPERADOR recebe só as próprias; GESTOR recebe todas. Mais recentes primeiro.")
+    @ApiResponse(responseCode = "200", description = "Lista de demandas")
+    public List<DemandaResponse> listar(@AuthenticationPrincipal UsuarioAutenticado usuario) {
+        return demandaService.listar(usuario);
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Busca uma demanda pelo id")
+    @ApiResponse(responseCode = "200", description = "Demanda encontrada")
+    @ApiResponse(responseCode = "403", description = "Demanda de outro usuário", content = @Content(
+            schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_403)))
+    @ApiResponse(responseCode = "404", description = "Demanda não encontrada", content = @Content(
+            schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_404)))
+    public DemandaResponse buscar(@Parameter(example = "1") @PathVariable Long id,
+                                  @AuthenticationPrincipal UsuarioAutenticado usuario) {
+        return demandaService.buscar(id, usuario);
+    }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Altera uma demanda", description = "Somente o usuário que cadastrou a demanda pode alterá-la.")
+    @ApiResponse(responseCode = "200", description = "Demanda alterada")
+    @ApiResponse(responseCode = "400", description = "Dados inválidos", content = @Content(
+            schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_400)))
+    @ApiResponse(responseCode = "403", description = "Demanda de outro usuário", content = @Content(
+            schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_403)))
+    @ApiResponse(responseCode = "404", description = "Demanda não encontrada", content = @Content(
+            schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_404)))
+    public DemandaResponse atualizar(@Parameter(example = "1") @PathVariable Long id,
+                                     @Valid @RequestBody DemandaRequest dados,
+                                     @AuthenticationPrincipal UsuarioAutenticado usuario) {
+        return demandaService.atualizar(id, dados, usuario);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Exclui uma demanda",
+            description = "Somente o usuário que cadastrou pode excluir. Demandas com predição não podem ser excluídas.")
+    @ApiResponse(responseCode = "204", description = "Demanda excluída")
+    @ApiResponse(responseCode = "403", description = "Demanda de outro usuário", content = @Content(
+            schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_403)))
+    @ApiResponse(responseCode = "404", description = "Demanda não encontrada", content = @Content(
+            schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_404)))
+    @ApiResponse(responseCode = "409", description = "Demanda já possui predição", content = @Content(
+            schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_409)))
+    public void excluir(@Parameter(example = "1") @PathVariable Long id,
+                        @AuthenticationPrincipal UsuarioAutenticado usuario) {
+        demandaService.excluir(id, usuario);
+    }
+}

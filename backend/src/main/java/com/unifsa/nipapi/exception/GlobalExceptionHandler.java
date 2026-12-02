@@ -15,7 +15,14 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.exc.MismatchedInputException;
+
+import java.time.temporal.Temporal;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Slf4j
 @RestControllerAdvice
@@ -31,6 +38,16 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErroResposta> tratarCorpoInvalido(HttpMessageNotReadableException ex, HttpServletRequest request) {
+        if (ex.getCause() instanceof JacksonException causa && !causa.getPath().isEmpty()) {
+            String campo = causa.getPath().stream()
+                    .map(JacksonException.Reference::getPropertyName)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.joining("."));
+            if (!campo.isEmpty()) {
+                return responder(HttpStatus.BAD_REQUEST, "Valor inválido ou em formato incorreto", request,
+                        List.of(new ErroResposta.CampoInvalido(campo, descreverValorEsperado(causa))));
+            }
+        }
         return responder(HttpStatus.BAD_REQUEST, "Corpo da requisição ausente, mal formatado ou com valor não permitido", request);
     }
 
@@ -47,6 +64,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ErroResposta> tratarAcessoNegado(AccessDeniedException ex, HttpServletRequest request) {
         return responder(HttpStatus.FORBIDDEN, "Seu perfil não tem permissão para acessar este recurso", request);
+    }
+
+    @ExceptionHandler(AcessoNegadoException.class)
+    public ResponseEntity<ErroResposta> tratarAcessoNegadoAoRecurso(AcessoNegadoException ex, HttpServletRequest request) {
+        return responder(HttpStatus.FORBIDDEN, ex.getMessage(), request);
     }
 
     @ExceptionHandler({RecursoNaoEncontradoException.class, NoResourceFoundException.class})
@@ -74,6 +96,26 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErroResposta> tratarErroInesperado(Exception ex, HttpServletRequest request) {
         log.error("Erro inesperado em {}", request.getRequestURI(), ex);
         return responder(HttpStatus.INTERNAL_SERVER_ERROR, "Erro interno ao processar a requisição", request);
+    }
+
+    private String descreverValorEsperado(JacksonException causa) {
+        Class<?> tipoEsperado = causa instanceof MismatchedInputException entradaInvalida ? entradaInvalida.getTargetType() : null;
+        if (tipoEsperado == null) {
+            return "Valor em formato incorreto ou não permitido";
+        }
+        if (tipoEsperado.isEnum()) {
+            String valoresAceitos = Arrays.stream(tipoEsperado.getEnumConstants())
+                    .map(Object::toString)
+                    .collect(Collectors.joining(", "));
+            return "Valor não permitido. Valores aceitos: " + valoresAceitos;
+        }
+        if (Temporal.class.isAssignableFrom(tipoEsperado)) {
+            return "Data em formato incorreto. Use o formato AAAA-MM-DD";
+        }
+        if (Number.class.isAssignableFrom(tipoEsperado) || tipoEsperado.isPrimitive()) {
+            return "Valor deve ser numérico";
+        }
+        return "Valor em formato incorreto ou não permitido";
     }
 
     private ResponseEntity<ErroResposta> responder(HttpStatus status, String mensagem, HttpServletRequest request) {
