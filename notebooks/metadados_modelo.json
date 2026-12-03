@@ -1,0 +1,36 @@
+{
+  "versao": "1.0.0",
+  "modelo_selecionado": "Regressão Logística (Balanceada)",
+  "data_treino": "2026-12-03 02:59:10",
+  "limiar_decisao": 0.45,
+  "faixas_risco": {
+    "Baixo": "probabilidade < 0.35",
+    "Medio": "0.35 <= probabilidade < 0.6",
+    "Alto": "probabilidade >= 0.6"
+  },
+  "metricas_teste": {
+    "recall": 0.7062,
+    "precision": 0.249,
+    "f1_score": 0.3682,
+    "roc_auc": 0.6411,
+    "pr_auc": 0.3591,
+    "acuracia_referencia": 0.5193
+  },
+  "atributos_esperados": [
+    "DT_ABERTURA_DEMANDA",
+    "FORMA_CONTATO_ANS",
+    "ASSUNTO",
+    "REGISTRO_OPERADORA",
+    "MODALIDADE_OPERADORA",
+    "TIPO_PLANO_CONTRATADO",
+    "EPOCA_ADESAO_PLANO",
+    "TIPOS_COBERTURAS_CONTRATADAS",
+    "IDADE_BENEFICIARIO",
+    "SEXO_BENEFICIARIO",
+    "UF_BENEFICIARIO",
+    "MUNICIPIO_BENEFICIARIO",
+    "UF_LOCAL_ATENDIMENTO",
+    "CD_MUNICIPIO_LOCAL_ATENDIMENTO",
+    "NATUREZA_NIP"
+  ]
+}

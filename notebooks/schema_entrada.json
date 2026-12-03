@@ -1,0 +1,62 @@
+{
+  "DT_ABERTURA_DEMANDA": {
+    "tipo": "string (YYYY-MM-DD)",
+    "obrigatorio": true
+  },
+  "FORMA_CONTATO_ANS": {
+    "tipo": "string",
+    "obrigatorio": true
+  },
+  "ASSUNTO": {
+    "tipo": "string",
+    "obrigatorio": true
+  },
+  "REGISTRO_OPERADORA": {
+    "tipo": "string/int",
+    "obrigatorio": false
+  },
+  "MODALIDADE_OPERADORA": {
+    "tipo": "string",
+    "obrigatorio": false
+  },
+  "TIPO_PLANO_CONTRATADO": {
+    "tipo": "string",
+    "obrigatorio": false
+  },
+  "EPOCA_ADESAO_PLANO": {
+    "tipo": "string",
+    "obrigatorio": false
+  },
+  "TIPOS_COBERTURAS_CONTRATADAS": {
+    "tipo": "string",
+    "obrigatorio": false
+  },
+  "IDADE_BENEFICIARIO": {
+    "tipo": "number (0 a 110)",
+    "obrigatorio": false
+  },
+  "SEXO_BENEFICIARIO": {
+    "tipo": "string (M/F)",
+    "obrigatorio": false
+  },
+  "UF_BENEFICIARIO": {
+    "tipo": "string (UF)",
+    "obrigatorio": false
+  },
+  "MUNICIPIO_BENEFICIARIO": {
+    "tipo": "string",
+    "obrigatorio": false
+  },
+  "UF_LOCAL_ATENDIMENTO": {
+    "tipo": "string (UF)",
+    "obrigatorio": false
+  },
+  "CD_MUNICIPIO_LOCAL_ATENDIMENTO": {
+    "tipo": "string/int",
+    "obrigatorio": false
+  },
+  "NATUREZA_NIP": {
+    "tipo": "string (Assistencial/Não Assistencial)",
+    "obrigatorio": false
+  }
+}
