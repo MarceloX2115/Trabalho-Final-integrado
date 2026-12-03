@@ -14,6 +14,8 @@ import java.util.Optional;
 
 public interface PredicaoRepository extends JpaRepository<Predicao, Long>, JpaSpecificationExecutor<Predicao> {
 
+    boolean existsByDemandaId(Long demandaId);
+
     @EntityGraph(attributePaths = "usuario")
     List<Predicao> findAllByDemandaIdOrderByDataHoraDesc(Long demandaId);
 

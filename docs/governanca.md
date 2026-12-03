@@ -257,6 +257,7 @@ O gestor audita, mas não altera demandas nem gera predições (**segregação d
 | Autenticação em dois fatores para gestores | Proposta |
 | Varredura automática de segredos no repositório antes de cada envio | Proposta |
 | Mascaramento do motivo da revisão em exportações | Proposta |
+| Registro de logins (sucesso e falha), com usuário, data/hora e origem | Proposta |
 
 ---
 

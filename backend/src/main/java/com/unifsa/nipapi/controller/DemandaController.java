@@ -50,6 +50,9 @@ public class DemandaController {
     private static final String EXEMPLO_ERRO_404 = """
             {"timestamp":"2026-12-02T19:30:00-03:00","status":404,"erro":"Not Found","mensagem":"Demanda 7 não encontrada","caminho":"/demandas/7"}""";
 
+    private static final String EXEMPLO_ERRO_409_JA_ANALISADA = """
+            {"timestamp":"2026-12-03T15:00:00-03:00","status":409,"erro":"Conflict","mensagem":"Demanda já analisada não pode ser alterada. Cadastre uma nova demanda.","caminho":"/demandas/7"}""";
+
     private final DemandaService demandaService;
 
     @PostMapping
@@ -86,7 +89,9 @@ public class DemandaController {
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "Altera uma demanda", description = "Somente o usuário que cadastrou a demanda pode alterá-la.")
+    @Operation(summary = "Altera uma demanda", description = "Somente o usuário que cadastrou a demanda pode alterá-la, e só enquanto "
+            + "ela não tiver predição. Depois da primeira predição a demanda fica bloqueada, para que o resultado continue "
+            + "correspondendo aos dados analisados; para mudar os dados, cadastre uma nova demanda.")
     @ApiResponse(responseCode = "200", description = "Demanda alterada")
     @ApiResponse(responseCode = "400", description = "Dados inválidos", content = @Content(
             schema = @Schema(implementation = ErroResposta.class), examples = {
@@ -97,6 +102,8 @@ public class DemandaController {
             schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_403)))
     @ApiResponse(responseCode = "404", description = "Demanda não encontrada ou excluída", content = @Content(
             schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_404)))
+    @ApiResponse(responseCode = "409", description = "Demanda já tem predição e não pode ser alterada", content = @Content(
+            schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_409_JA_ANALISADA)))
     public DemandaResponse atualizar(@Parameter(example = "1") @PathVariable Long id,
                                      @Valid @RequestBody DemandaRequest dados,
                                      @AuthenticationPrincipal UsuarioAutenticado usuario) {
@@ -106,13 +113,16 @@ public class DemandaController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Exclui uma demanda",
-            description = "Somente o usuário que cadastrou pode excluir. A exclusão é lógica: a demanda some das listagens e da consulta "
-                    + "por id, mas as predições e os pedidos de revisão dela continuam na auditoria.")
+            description = "Somente o usuário que cadastrou pode excluir, e só enquanto a demanda não tiver predição. Demandas já "
+                    + "analisadas ficam preservadas para a auditoria. A exclusão é lógica: a demanda some das listagens e da consulta "
+                    + "por id, mas continua no banco.")
     @ApiResponse(responseCode = "204", description = "Demanda excluída")
     @ApiResponse(responseCode = "403", description = "Demanda de outro usuário", content = @Content(
             schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_403)))
     @ApiResponse(responseCode = "404", description = "Demanda não encontrada ou excluída", content = @Content(
             schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_404)))
+    @ApiResponse(responseCode = "409", description = "Demanda já tem predição e não pode ser excluída", content = @Content(
+            schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_409_JA_ANALISADA)))
     public void excluir(@Parameter(example = "1") @PathVariable Long id,
                         @AuthenticationPrincipal UsuarioAutenticado usuario) {
         demandaService.excluir(id, usuario);

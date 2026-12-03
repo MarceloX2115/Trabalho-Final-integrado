@@ -7,8 +7,10 @@ import com.unifsa.nipapi.entity.EntidadeAuditada;
 import com.unifsa.nipapi.entity.TipoOperacao;
 import com.unifsa.nipapi.entity.Usuario;
 import com.unifsa.nipapi.exception.AcessoNegadoException;
+import com.unifsa.nipapi.exception.ConflitoException;
 import com.unifsa.nipapi.exception.RecursoNaoEncontradoException;
 import com.unifsa.nipapi.repository.DemandaAnaliseRepository;
+import com.unifsa.nipapi.repository.PredicaoRepository;
 import com.unifsa.nipapi.repository.UsuarioRepository;
 import com.unifsa.nipapi.security.UsuarioAutenticado;
 import lombok.RequiredArgsConstructor;
@@ -23,8 +25,11 @@ import java.util.Locale;
 @RequiredArgsConstructor
 public class DemandaService {
 
+    private static final String DEMANDA_JA_ANALISADA = "Demanda já analisada não pode ser alterada. Cadastre uma nova demanda.";
+
     private final DemandaAnaliseRepository demandaRepository;
     private final UsuarioRepository usuarioRepository;
+    private final PredicaoRepository predicaoRepository;
     private final RegistroOperacaoService registroOperacaoService;
 
     @Transactional
@@ -72,6 +77,7 @@ public class DemandaService {
     public DemandaResponse atualizar(Long id, DemandaRequest dados, UsuarioAutenticado usuarioAutenticado) {
         DemandaAnalise demanda = buscarExistente(id);
         garantirQueEhResponsavel(demanda, usuarioAutenticado);
+        garantirQueNaoFoiAnalisada(demanda);
         preencher(demanda, dados);
         DemandaAnalise salva = demandaRepository.saveAndFlush(demanda);
         registroOperacaoService.registrar(usuarioAutenticado, TipoOperacao.ATUALIZAR, EntidadeAuditada.DEMANDA_ANALISE, id);
@@ -82,6 +88,7 @@ public class DemandaService {
     public void excluir(Long id, UsuarioAutenticado usuarioAutenticado) {
         DemandaAnalise demanda = buscarExistente(id);
         garantirQueEhResponsavel(demanda, usuarioAutenticado);
+        garantirQueNaoFoiAnalisada(demanda);
         demanda.setExcluidaEm(LocalDateTime.now());
         demanda.setExcluidaPor(usuarioRepository.getReferenceById(usuarioAutenticado.id()));
         demandaRepository.saveAndFlush(demanda);
@@ -96,6 +103,12 @@ public class DemandaService {
     private void garantirQueEhResponsavel(DemandaAnalise demanda, UsuarioAutenticado usuarioAutenticado) {
         if (!demanda.getUsuario().getId().equals(usuarioAutenticado.id())) {
             throw new AcessoNegadoException("Você só pode acessar ou alterar as demandas que cadastrou");
+        }
+    }
+
+    private void garantirQueNaoFoiAnalisada(DemandaAnalise demanda) {
+        if (predicaoRepository.existsByDemandaId(demanda.getId())) {
+            throw new ConflitoException(DEMANDA_JA_ANALISADA);
         }
     }
 
