@@ -47,8 +47,6 @@ public class DemandaController {
             {"timestamp":"2026-12-02T19:30:00-03:00","status":403,"erro":"Forbidden","mensagem":"Você só pode acessar ou alterar as demandas que cadastrou","caminho":"/demandas/7"}""";
     private static final String EXEMPLO_ERRO_404 = """
             {"timestamp":"2026-12-02T19:30:00-03:00","status":404,"erro":"Not Found","mensagem":"Demanda 7 não encontrada","caminho":"/demandas/7"}""";
-    private static final String EXEMPLO_ERRO_409 = """
-            {"timestamp":"2026-12-02T19:30:00-03:00","status":409,"erro":"Conflict","mensagem":"A demanda 7 não pode ser excluída porque já possui 2 predição(ões) registrada(s)","caminho":"/demandas/7"}""";
 
     private final DemandaService demandaService;
 
@@ -77,7 +75,7 @@ public class DemandaController {
     @ApiResponse(responseCode = "200", description = "Demanda encontrada")
     @ApiResponse(responseCode = "403", description = "Demanda de outro usuário", content = @Content(
             schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_403)))
-    @ApiResponse(responseCode = "404", description = "Demanda não encontrada", content = @Content(
+    @ApiResponse(responseCode = "404", description = "Demanda não encontrada ou excluída", content = @Content(
             schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_404)))
     public DemandaResponse buscar(@Parameter(example = "1") @PathVariable Long id,
                                   @AuthenticationPrincipal UsuarioAutenticado usuario) {
@@ -93,7 +91,7 @@ public class DemandaController {
             @ExampleObject(name = "Forma de contato vazia e UF do atendimento inválida", value = EXEMPLO_ERRO_400_NOVOS_CAMPOS)}))
     @ApiResponse(responseCode = "403", description = "Demanda de outro usuário", content = @Content(
             schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_403)))
-    @ApiResponse(responseCode = "404", description = "Demanda não encontrada", content = @Content(
+    @ApiResponse(responseCode = "404", description = "Demanda não encontrada ou excluída", content = @Content(
             schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_404)))
     public DemandaResponse atualizar(@Parameter(example = "1") @PathVariable Long id,
                                      @Valid @RequestBody DemandaRequest dados,
@@ -104,14 +102,13 @@ public class DemandaController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Exclui uma demanda",
-            description = "Somente o usuário que cadastrou pode excluir. Demandas com predição não podem ser excluídas.")
+            description = "Somente o usuário que cadastrou pode excluir. A exclusão é lógica: a demanda some das listagens e da consulta "
+                    + "por id, mas as predições e os pedidos de revisão dela continuam na auditoria.")
     @ApiResponse(responseCode = "204", description = "Demanda excluída")
     @ApiResponse(responseCode = "403", description = "Demanda de outro usuário", content = @Content(
             schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_403)))
-    @ApiResponse(responseCode = "404", description = "Demanda não encontrada", content = @Content(
+    @ApiResponse(responseCode = "404", description = "Demanda não encontrada ou excluída", content = @Content(
             schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_404)))
-    @ApiResponse(responseCode = "409", description = "Demanda já possui predição", content = @Content(
-            schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_409)))
     public void excluir(@Parameter(example = "1") @PathVariable Long id,
                         @AuthenticationPrincipal UsuarioAutenticado usuario) {
         demandaService.excluir(id, usuario);

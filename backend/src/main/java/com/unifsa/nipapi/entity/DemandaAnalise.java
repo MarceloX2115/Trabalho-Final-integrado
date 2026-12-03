@@ -76,6 +76,13 @@ public class DemandaAnalise {
     @Column(name = "atualizado_em", nullable = false)
     private LocalDateTime atualizadoEm;
 
+    @Column(name = "excluida_em")
+    private LocalDateTime excluidaEm;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "excluida_por_id")
+    private Usuario excluidaPor;
+
     @OneToMany(mappedBy = "demanda")
     @OrderBy("dataHora DESC")
     private List<Predicao> predicoes = new ArrayList<>();

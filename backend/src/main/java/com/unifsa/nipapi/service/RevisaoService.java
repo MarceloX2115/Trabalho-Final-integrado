@@ -3,10 +3,12 @@ package com.unifsa.nipapi.service;
 import com.unifsa.nipapi.dto.RevisaoRequest;
 import com.unifsa.nipapi.dto.RevisaoResponse;
 import com.unifsa.nipapi.dto.StatusRevisaoRequest;
+import com.unifsa.nipapi.entity.EntidadeAuditada;
 import com.unifsa.nipapi.entity.PedidoRevisao;
 import com.unifsa.nipapi.entity.Perfil;
 import com.unifsa.nipapi.entity.Predicao;
 import com.unifsa.nipapi.entity.StatusPedidoRevisao;
+import com.unifsa.nipapi.entity.TipoOperacao;
 import com.unifsa.nipapi.entity.Usuario;
 import com.unifsa.nipapi.exception.AcessoNegadoException;
 import com.unifsa.nipapi.exception.ConflitoException;
@@ -29,6 +31,7 @@ public class RevisaoService {
     private final PedidoRevisaoRepository pedidoRevisaoRepository;
     private final PredicaoRepository predicaoRepository;
     private final UsuarioRepository usuarioRepository;
+    private final RegistroOperacaoService registroOperacaoService;
 
     @Transactional
     public RevisaoResponse solicitar(Long predicaoId, RevisaoRequest dados, UsuarioAutenticado usuarioAutenticado) {
@@ -37,6 +40,9 @@ public class RevisaoService {
         }
         Predicao predicao = buscarPredicao(predicaoId);
         garantirQueEhResponsavelPelaDemanda(predicao, usuarioAutenticado);
+        if (predicao.getDemanda().getExcluidaEm() != null) {
+            throw new ConflitoException("A predição " + predicaoId + " pertence a uma demanda excluída e não aceita novos pedidos de revisão");
+        }
         if (pedidoRevisaoRepository.existsByPredicaoIdAndStatus(predicaoId, StatusPedidoRevisao.PENDENTE)) {
             throw new ConflitoException("A predição " + predicaoId + " já possui um pedido de revisão PENDENTE");
         }
@@ -44,7 +50,9 @@ public class RevisaoService {
         pedido.setPredicao(predicao);
         pedido.setUsuario(buscarUsuarioDoToken(usuarioAutenticado));
         pedido.setMotivo(dados.motivo().trim());
-        return RevisaoResponse.de(pedidoRevisaoRepository.saveAndFlush(pedido));
+        PedidoRevisao salvo = pedidoRevisaoRepository.saveAndFlush(pedido);
+        registroOperacaoService.registrar(usuarioAutenticado, TipoOperacao.SOLICITAR_REVISAO, EntidadeAuditada.PEDIDO_REVISAO, salvo.getId());
+        return RevisaoResponse.de(salvo);
     }
 
     @Transactional(readOnly = true)
@@ -71,7 +79,9 @@ public class RevisaoService {
         pedido.setStatus(dados.statusDecidido());
         pedido.setDecididoPor(buscarUsuarioDoToken(usuarioAutenticado));
         pedido.setDataDecisao(LocalDateTime.now());
-        return RevisaoResponse.de(pedidoRevisaoRepository.saveAndFlush(pedido));
+        PedidoRevisao salvo = pedidoRevisaoRepository.saveAndFlush(pedido);
+        registroOperacaoService.registrar(usuarioAutenticado, TipoOperacao.DECIDIR_REVISAO, EntidadeAuditada.PEDIDO_REVISAO, revisaoId);
+        return RevisaoResponse.de(salvo);
     }
 
     private Predicao buscarPredicao(Long predicaoId) {

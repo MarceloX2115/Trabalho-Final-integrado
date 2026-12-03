@@ -54,9 +54,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErroResposta> tratarParametroInvalido(MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
         Class<?> tipoEsperado = ex.getRequiredType();
-        String complemento = tipoEsperado != null && Temporal.class.isAssignableFrom(tipoEsperado)
-                ? ". Use o formato AAAA-MM-DD"
-                : "";
+        String complemento = "";
+        if (tipoEsperado != null && Temporal.class.isAssignableFrom(tipoEsperado)) {
+            complemento = ". Use o formato AAAA-MM-DD";
+        } else if (tipoEsperado != null && tipoEsperado.isEnum()) {
+            complemento = ". Valores aceitos: " + Arrays.stream(tipoEsperado.getEnumConstants())
+                    .map(Object::toString)
+                    .collect(Collectors.joining(", "));
+        }
         return responder(HttpStatus.BAD_REQUEST, "Valor inválido para o parâmetro '" + ex.getName() + "'" + complemento, request);
     }
 
@@ -104,6 +109,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ServicoModeloIndisponivelException.class)
     public ResponseEntity<ErroResposta> tratarModeloIndisponivel(ServicoModeloIndisponivelException ex, HttpServletRequest request) {
         return responder(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(MetadadosModeloIndisponiveisException.class)
+    public ResponseEntity<ErroResposta> tratarMetadadosIndisponiveis(MetadadosModeloIndisponiveisException ex, HttpServletRequest request) {
+        log.warn("Metadados do modelo indisponíveis: {}", ex.getMessage());
+        return responder(HttpStatus.SERVICE_UNAVAILABLE, "Os metadados do modelo não estão disponíveis no momento", request);
     }
 
     @ExceptionHandler(RespostaModeloInvalidaException.class)

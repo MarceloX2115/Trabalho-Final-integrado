@@ -3,18 +3,19 @@ package com.unifsa.nipapi.service;
 import com.unifsa.nipapi.dto.DemandaRequest;
 import com.unifsa.nipapi.dto.DemandaResponse;
 import com.unifsa.nipapi.entity.DemandaAnalise;
+import com.unifsa.nipapi.entity.EntidadeAuditada;
+import com.unifsa.nipapi.entity.TipoOperacao;
 import com.unifsa.nipapi.entity.Usuario;
 import com.unifsa.nipapi.exception.AcessoNegadoException;
-import com.unifsa.nipapi.exception.ConflitoException;
 import com.unifsa.nipapi.exception.RecursoNaoEncontradoException;
 import com.unifsa.nipapi.repository.DemandaAnaliseRepository;
-import com.unifsa.nipapi.repository.PredicaoRepository;
 import com.unifsa.nipapi.repository.UsuarioRepository;
 import com.unifsa.nipapi.security.UsuarioAutenticado;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 
@@ -23,8 +24,8 @@ import java.util.Locale;
 public class DemandaService {
 
     private final DemandaAnaliseRepository demandaRepository;
-    private final PredicaoRepository predicaoRepository;
     private final UsuarioRepository usuarioRepository;
+    private final RegistroOperacaoService registroOperacaoService;
 
     @Transactional
     public DemandaResponse criar(DemandaRequest dados, UsuarioAutenticado usuarioAutenticado) {
@@ -33,14 +34,16 @@ public class DemandaService {
         DemandaAnalise demanda = new DemandaAnalise();
         demanda.setUsuario(responsavel);
         preencher(demanda, dados);
-        return DemandaResponse.de(demandaRepository.saveAndFlush(demanda));
+        DemandaAnalise salva = demandaRepository.saveAndFlush(demanda);
+        registroOperacaoService.registrar(usuarioAutenticado, TipoOperacao.CRIAR, EntidadeAuditada.DEMANDA_ANALISE, salva.getId());
+        return DemandaResponse.de(salva);
     }
 
     @Transactional(readOnly = true)
     public List<DemandaResponse> listar(UsuarioAutenticado usuarioAutenticado) {
         List<DemandaAnalise> demandas = usuarioAutenticado.isGestor()
-                ? demandaRepository.findAllByOrderByCriadoEmDesc()
-                : demandaRepository.findAllByUsuarioIdOrderByCriadoEmDesc(usuarioAutenticado.id());
+                ? demandaRepository.findAllByExcluidaEmIsNullOrderByCriadoEmDesc()
+                : demandaRepository.findAllByUsuarioIdAndExcluidaEmIsNullOrderByCriadoEmDesc(usuarioAutenticado.id());
         return demandas.stream().map(DemandaResponse::de).toList();
     }
 
@@ -70,23 +73,23 @@ public class DemandaService {
         DemandaAnalise demanda = buscarExistente(id);
         garantirQueEhResponsavel(demanda, usuarioAutenticado);
         preencher(demanda, dados);
-        return DemandaResponse.de(demandaRepository.saveAndFlush(demanda));
+        DemandaAnalise salva = demandaRepository.saveAndFlush(demanda);
+        registroOperacaoService.registrar(usuarioAutenticado, TipoOperacao.ATUALIZAR, EntidadeAuditada.DEMANDA_ANALISE, id);
+        return DemandaResponse.de(salva);
     }
 
     @Transactional
     public void excluir(Long id, UsuarioAutenticado usuarioAutenticado) {
         DemandaAnalise demanda = buscarExistente(id);
         garantirQueEhResponsavel(demanda, usuarioAutenticado);
-        long quantidadePredicoes = predicaoRepository.countByDemandaId(id);
-        if (quantidadePredicoes > 0) {
-            throw new ConflitoException("A demanda " + id + " não pode ser excluída porque já possui "
-                    + quantidadePredicoes + " predição(ões) registrada(s)");
-        }
-        demandaRepository.delete(demanda);
+        demanda.setExcluidaEm(LocalDateTime.now());
+        demanda.setExcluidaPor(usuarioRepository.getReferenceById(usuarioAutenticado.id()));
+        demandaRepository.saveAndFlush(demanda);
+        registroOperacaoService.registrar(usuarioAutenticado, TipoOperacao.EXCLUIR, EntidadeAuditada.DEMANDA_ANALISE, id);
     }
 
     private DemandaAnalise buscarExistente(Long id) {
-        return demandaRepository.findWithUsuarioById(id)
+        return demandaRepository.findWithUsuarioByIdAndExcluidaEmIsNull(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Demanda " + id + " não encontrada"));
     }
 

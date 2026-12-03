@@ -5,6 +5,8 @@ import com.unifsa.nipapi.dto.ModeloPredicaoRequest;
 import com.unifsa.nipapi.dto.ModeloPredicaoResponse;
 import com.unifsa.nipapi.dto.PredicaoResponse;
 import com.unifsa.nipapi.entity.DemandaAnalise;
+import com.unifsa.nipapi.entity.EntidadeAuditada;
+import com.unifsa.nipapi.entity.TipoOperacao;
 import com.unifsa.nipapi.entity.Perfil;
 import com.unifsa.nipapi.entity.Predicao;
 import com.unifsa.nipapi.entity.ResultadoPredicao;
@@ -40,6 +42,7 @@ public class PredicaoService {
     private final UsuarioRepository usuarioRepository;
     private final ModeloPredicaoClient modeloPredicaoClient;
     private final JsonMapper jsonMapper;
+    private final RegistroOperacaoService registroOperacaoService;
 
     public PredicaoResponse prever(Long demandaId, UsuarioAutenticado usuarioAutenticado) {
         if (usuarioAutenticado.perfil() != Perfil.OPERADOR) {
@@ -65,7 +68,9 @@ public class PredicaoService {
         predicao.setFaixaRisco(resultadoModelo.faixa());
         predicao.setPrincipaisFatores(jsonMapper.writeValueAsString(fatores));
         predicao.setVersaoModelo(resultadoModelo.versaoModelo());
-        return PredicaoResponse.de(predicaoRepository.save(predicao), fatores);
+        Predicao salva = predicaoRepository.save(predicao);
+        registroOperacaoService.registrar(usuarioAutenticado, TipoOperacao.PREDIZER, EntidadeAuditada.PREDICAO, salva.getId());
+        return PredicaoResponse.de(salva, fatores);
     }
 
     @Transactional(readOnly = true)

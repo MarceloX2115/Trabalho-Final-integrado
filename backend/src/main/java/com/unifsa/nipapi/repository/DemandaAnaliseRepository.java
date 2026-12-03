@@ -10,11 +10,11 @@ import java.util.Optional;
 public interface DemandaAnaliseRepository extends JpaRepository<DemandaAnalise, Long> {
 
     @EntityGraph(attributePaths = "usuario")
-    List<DemandaAnalise> findAllByOrderByCriadoEmDesc();
+    List<DemandaAnalise> findAllByExcluidaEmIsNullOrderByCriadoEmDesc();
 
     @EntityGraph(attributePaths = "usuario")
-    List<DemandaAnalise> findAllByUsuarioIdOrderByCriadoEmDesc(Long usuarioId);
+    List<DemandaAnalise> findAllByUsuarioIdAndExcluidaEmIsNullOrderByCriadoEmDesc(Long usuarioId);
 
     @EntityGraph(attributePaths = "usuario")
-    Optional<DemandaAnalise> findWithUsuarioById(Long id);
+    Optional<DemandaAnalise> findWithUsuarioByIdAndExcluidaEmIsNull(Long id);
 }
