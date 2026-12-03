@@ -1,5 +1,5 @@
 {
-  "versao": "1.0.0",
+  "versao": "1.1.0",
   "modelo_selecionado": "Regressão Logística (Balanceada)",
   "data_treino": "2026-12-03 16:37:20",
   "limiar_decisao": 0.45,

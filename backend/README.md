@@ -310,7 +310,7 @@ Saída esperada do modelo:
     { "atributo": "forma_contato_ans", "contribuicao": 0.21 },
     { "atributo": "tipo_plano", "contribuicao": -0.12 }
   ],
-  "versao_modelo": "1.0.0"
+  "versao_modelo": "1.1.0"
 }
 ```
 
