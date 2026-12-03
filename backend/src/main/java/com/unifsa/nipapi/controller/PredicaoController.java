@@ -42,6 +42,8 @@ public class PredicaoController {
             {"timestamp":"2026-12-02T19:45:00-03:00","status":502,"erro":"Bad Gateway","mensagem":"O serviço do modelo retornou o resultado '2', mas só são aceitos 0 ou 1","caminho":"/demandas/3/predicoes"}""";
     private static final String EXEMPLO_ERRO_404_DEMANDA = """
             {"timestamp":"2026-12-02T19:45:00-03:00","status":404,"erro":"Not Found","mensagem":"Demanda 3 não encontrada","caminho":"/demandas/3/predicoes"}""";
+    private static final String EXEMPLO_ERRO_409 = """
+            {"timestamp":"2026-12-02T19:45:00-03:00","status":409,"erro":"Conflict","mensagem":"A demanda 3 não tem a forma de contato com a ANS preenchida. Atualize a demanda antes de gerar a predição.","caminho":"/demandas/3/predicoes"}""";
     private static final String EXEMPLO_ERRO_503 = """
             {"timestamp":"2026-12-02T19:45:00-03:00","status":503,"erro":"Service Unavailable","mensagem":"O serviço do modelo de predição está indisponível no momento. Tente novamente mais tarde.","caminho":"/demandas/3/predicoes"}""";
     private static final String EXEMPLO_ERRO_403_USUARIO = """
@@ -65,6 +67,8 @@ public class PredicaoController {
             @ExampleObject(name = "Demanda de outro operador", value = EXEMPLO_ERRO_403_DEMANDA)}))
     @ApiResponse(responseCode = "404", description = "Demanda não encontrada", content = @Content(
             schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_404_DEMANDA)))
+    @ApiResponse(responseCode = "409", description = "Demanda antiga sem a forma de contato com a ANS", content = @Content(
+            schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_409)))
     @ApiResponse(responseCode = "502", description = "O serviço do modelo respondeu fora do contrato (ex.: resultado diferente de 0 ou 1)",
             content = @Content(schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_502)))
     @ApiResponse(responseCode = "503", description = "Serviço do modelo fora do ar", content = @Content(

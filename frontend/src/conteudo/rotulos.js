@@ -36,6 +36,11 @@ const ATRIBUTOS = [
   ['tipo_plano', 'Tipo de plano'],
   ['mes_abertura', 'Mês de abertura'],
   ['assunto', 'Assunto da reclamação'],
+  ['forma_contato_ans', 'Forma de contato com a ANS'],
+  ['modalidade_operadora', 'Modalidade da operadora'],
+  ['epoca_adesao_plano', 'Época de adesão ao plano'],
+  ['tipos_coberturas_contratadas', 'Tipos de coberturas contratadas'],
+  ['uf_local_atendimento', 'UF do local de atendimento'],
   ['uf', 'UF'],
 ]
 

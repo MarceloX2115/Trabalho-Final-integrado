@@ -13,11 +13,18 @@ public record DemandaResumo(
         @Schema(example = "Coletivo empresarial") String tipoPlano,
         @Schema(example = "123456") String registroOperadora,
         @Schema(example = "PI") String uf,
-        @Schema(example = "2026-08-15") LocalDate dataAbertura
+        @Schema(example = "2026-08-15") LocalDate dataAbertura,
+        @Schema(example = "Central de atendimento telefônico") String formaContatoAns,
+        @Schema(example = "Medicina de grupo") String modalidadeOperadora,
+        @Schema(example = "Posterior à Lei 9.656/98") String epocaAdesaoPlano,
+        @Schema(example = "Ambulatorial + Hospitalar com obstetrícia") String tiposCoberturasContratadas,
+        @Schema(example = "PI") String ufLocalAtendimento
 ) {
 
     public static DemandaResumo de(DemandaAnalise demanda) {
         return new DemandaResumo(demanda.getId(), demanda.getAssunto(), demanda.getNaturezaNip(), demanda.getTipoPlano(),
-                demanda.getRegistroOperadora(), demanda.getUf(), demanda.getDataAbertura());
+                demanda.getRegistroOperadora(), demanda.getUf(), demanda.getDataAbertura(), demanda.getFormaContatoAns(),
+                demanda.getModalidadeOperadora(), demanda.getEpocaAdesaoPlano(), demanda.getTiposCoberturasContratadas(),
+                demanda.getUfLocalAtendimento());
     }
 }

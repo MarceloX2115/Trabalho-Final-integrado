@@ -62,5 +62,27 @@ export function validarDemanda(d) {
   if (!d.dataAbertura) erros.dataAbertura = 'A data de abertura é obrigatória'
   else if (d.dataAbertura > hojeISO()) erros.dataAbertura = 'A data de abertura não pode ser futura'
 
+  const formaContato = (d.formaContatoAns || '').trim()
+  if (!formaContato) erros.formaContatoAns = 'A forma de contato com a ANS é obrigatória'
+  else if (formaContato.length > 100) {
+    erros.formaContatoAns = 'A forma de contato com a ANS deve ter no máximo 100 caracteres'
+  }
+
+  // Campos opcionais: só valido o tamanho quando a pessoa preencheu
+  if ((d.modalidadeOperadora || '').trim().length > 100) {
+    erros.modalidadeOperadora = 'A modalidade da operadora deve ter no máximo 100 caracteres'
+  }
+  if ((d.epocaAdesaoPlano || '').trim().length > 100) {
+    erros.epocaAdesaoPlano = 'A época de adesão ao plano deve ter no máximo 100 caracteres'
+  }
+  if ((d.tiposCoberturasContratadas || '').trim().length > 100) {
+    erros.tiposCoberturasContratadas = 'Os tipos de coberturas contratadas devem ter no máximo 100 caracteres'
+  }
+
+  const ufAtendimento = (d.ufLocalAtendimento || '').trim().toUpperCase()
+  if (ufAtendimento && !UFS.includes(ufAtendimento)) {
+    erros.ufLocalAtendimento = 'A UF do local de atendimento deve ser uma das 27 siglas de unidades federativas do Brasil'
+  }
+
   return erros
 }

@@ -55,6 +55,21 @@ public class DemandaAnalise {
     @Column(name = "data_abertura", nullable = false)
     private LocalDate dataAbertura;
 
+    @Column(name = "forma_contato_ans", length = 100)
+    private String formaContatoAns;
+
+    @Column(name = "modalidade_operadora", length = 100)
+    private String modalidadeOperadora;
+
+    @Column(name = "epoca_adesao_plano", length = 100)
+    private String epocaAdesaoPlano;
+
+    @Column(name = "tipos_coberturas_contratadas", length = 100)
+    private String tiposCoberturasContratadas;
+
+    @Column(name = "uf_local_atendimento", length = 2)
+    private String ufLocalAtendimento;
+
     @Column(name = "criado_em", nullable = false, updatable = false)
     private LocalDateTime criadoEm;
 

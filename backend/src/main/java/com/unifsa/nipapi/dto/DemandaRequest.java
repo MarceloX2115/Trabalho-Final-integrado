@@ -46,6 +46,30 @@ public record DemandaRequest(
         @NotNull(message = "A data de abertura é obrigatória")
         @PastOrPresent(message = "A data de abertura não pode ser futura")
         @JsonFormat(pattern = "yyyy-MM-dd")
-        LocalDate dataAbertura
+        LocalDate dataAbertura,
+
+        @Schema(example = "Central de atendimento telefônico", description = "Forma de contato do beneficiário com a ANS")
+        @NotBlank(message = "A forma de contato com a ANS é obrigatória")
+        @Size(max = 100, message = "A forma de contato com a ANS deve ter no máximo 100 caracteres")
+        String formaContatoAns,
+
+        @Schema(example = "Medicina de grupo", description = "Modalidade da operadora (opcional)")
+        @Size(max = 100, message = "A modalidade da operadora deve ter no máximo 100 caracteres")
+        String modalidadeOperadora,
+
+        @Schema(example = "Posterior à Lei 9.656/98", description = "Época de adesão ao plano (opcional)")
+        @Size(max = 100, message = "A época de adesão ao plano deve ter no máximo 100 caracteres")
+        String epocaAdesaoPlano,
+
+        @Schema(example = "Ambulatorial + Hospitalar com obstetrícia", description = "Tipos de coberturas contratadas (opcional)")
+        @Size(max = 100, message = "Os tipos de coberturas contratadas devem ter no máximo 100 caracteres")
+        String tiposCoberturasContratadas,
+
+        @Schema(example = "PI", description = "UF do local de atendimento (opcional): uma das 27 siglas")
+        @Pattern(
+                regexp = "(?i)|AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO",
+                message = "A UF do local de atendimento deve ser uma das 27 siglas de unidades federativas do Brasil"
+        )
+        String ufLocalAtendimento
 ) {
 }

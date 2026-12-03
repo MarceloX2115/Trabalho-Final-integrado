@@ -41,6 +41,8 @@ public class DemandaController {
 
     private static final String EXEMPLO_ERRO_400 = """
             {"timestamp":"2026-12-02T19:30:00-03:00","status":400,"erro":"Bad Request","mensagem":"Dados inválidos","caminho":"/demandas","campos":[{"campo":"uf","mensagem":"A UF deve ser uma das 27 siglas de unidades federativas do Brasil"}]}""";
+    private static final String EXEMPLO_ERRO_400_NOVOS_CAMPOS = """
+            {"timestamp":"2026-12-02T19:30:00-03:00","status":400,"erro":"Bad Request","mensagem":"Dados inválidos","caminho":"/demandas","campos":[{"campo":"formaContatoAns","mensagem":"A forma de contato com a ANS é obrigatória"},{"campo":"ufLocalAtendimento","mensagem":"A UF do local de atendimento deve ser uma das 27 siglas de unidades federativas do Brasil"}]}""";
     private static final String EXEMPLO_ERRO_403 = """
             {"timestamp":"2026-12-02T19:30:00-03:00","status":403,"erro":"Forbidden","mensagem":"Você só pode acessar ou alterar as demandas que cadastrou","caminho":"/demandas/7"}""";
     private static final String EXEMPLO_ERRO_404 = """
@@ -55,7 +57,9 @@ public class DemandaController {
     @Operation(summary = "Cadastra uma demanda", description = "O responsável pela demanda é o usuário do token.")
     @ApiResponse(responseCode = "201", description = "Demanda cadastrada")
     @ApiResponse(responseCode = "400", description = "Dados inválidos", content = @Content(
-            schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_400)))
+            schema = @Schema(implementation = ErroResposta.class), examples = {
+            @ExampleObject(name = "UF inválida", value = EXEMPLO_ERRO_400),
+            @ExampleObject(name = "Forma de contato vazia e UF do atendimento inválida", value = EXEMPLO_ERRO_400_NOVOS_CAMPOS)}))
     public DemandaResponse criar(@Valid @RequestBody DemandaRequest dados,
                                  @AuthenticationPrincipal UsuarioAutenticado usuario) {
         return demandaService.criar(dados, usuario);
@@ -84,7 +88,9 @@ public class DemandaController {
     @Operation(summary = "Altera uma demanda", description = "Somente o usuário que cadastrou a demanda pode alterá-la.")
     @ApiResponse(responseCode = "200", description = "Demanda alterada")
     @ApiResponse(responseCode = "400", description = "Dados inválidos", content = @Content(
-            schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_400)))
+            schema = @Schema(implementation = ErroResposta.class), examples = {
+            @ExampleObject(name = "UF inválida", value = EXEMPLO_ERRO_400),
+            @ExampleObject(name = "Forma de contato vazia e UF do atendimento inválida", value = EXEMPLO_ERRO_400_NOVOS_CAMPOS)}))
     @ApiResponse(responseCode = "403", description = "Demanda de outro usuário", content = @Content(
             schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_403)))
     @ApiResponse(responseCode = "404", description = "Demanda não encontrada", content = @Content(

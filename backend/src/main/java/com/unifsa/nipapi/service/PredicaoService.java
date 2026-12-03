@@ -10,6 +10,7 @@ import com.unifsa.nipapi.entity.Predicao;
 import com.unifsa.nipapi.entity.ResultadoPredicao;
 import com.unifsa.nipapi.entity.Usuario;
 import com.unifsa.nipapi.exception.AcessoNegadoException;
+import com.unifsa.nipapi.exception.ConflitoException;
 import com.unifsa.nipapi.exception.RecursoNaoEncontradoException;
 import com.unifsa.nipapi.exception.RespostaModeloInvalidaException;
 import com.unifsa.nipapi.repository.PredicaoRepository;
@@ -45,6 +46,10 @@ public class PredicaoService {
             throw new AcessoNegadoException("Somente usuários com perfil OPERADOR podem gerar predições");
         }
         DemandaAnalise demanda = demandaService.carregarComPermissaoDeAlteracao(demandaId, usuarioAutenticado);
+        if (demanda.getFormaContatoAns() == null || demanda.getFormaContatoAns().isBlank()) {
+            throw new ConflitoException("A demanda " + demandaId + " não tem a forma de contato com a ANS preenchida. "
+                    + "Atualize a demanda antes de gerar a predição.");
+        }
         Usuario solicitante = usuarioRepository.findById(usuarioAutenticado.id())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário do token não encontrado"));
         ModeloPredicaoResponse resultadoModelo = modeloPredicaoClient.prever(ModeloPredicaoRequest.de(demanda));

@@ -172,6 +172,16 @@ export default function Resultado() {
                 <dd>{demanda.uf}</dd>
                 <dt>Data de abertura</dt>
                 <dd>{formatarData(demanda.dataAbertura)}</dd>
+                <dt>Forma de contato com a ANS</dt>
+                <dd>{demanda.formaContatoAns || '—'}</dd>
+                <dt>UF do local de atendimento</dt>
+                <dd>{demanda.ufLocalAtendimento || '—'}</dd>
+                <dt>Modalidade da operadora</dt>
+                <dd>{demanda.modalidadeOperadora || '—'}</dd>
+                <dt>Época de adesão ao plano</dt>
+                <dd>{demanda.epocaAdesaoPlano || '—'}</dd>
+                <dt>Tipos de coberturas contratadas</dt>
+                <dd>{demanda.tiposCoberturasContratadas || '—'}</dd>
               </dl>
             )}
             <details className="detalhes-tecnicos">

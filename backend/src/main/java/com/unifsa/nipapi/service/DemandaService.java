@@ -103,5 +103,15 @@ public class DemandaService {
         demanda.setRegistroOperadora(dados.registroOperadora());
         demanda.setUf(dados.uf().toUpperCase(Locale.ROOT));
         demanda.setDataAbertura(dados.dataAbertura());
+        demanda.setFormaContatoAns(dados.formaContatoAns().trim());
+        demanda.setModalidadeOperadora(textoOpcional(dados.modalidadeOperadora()));
+        demanda.setEpocaAdesaoPlano(textoOpcional(dados.epocaAdesaoPlano()));
+        demanda.setTiposCoberturasContratadas(textoOpcional(dados.tiposCoberturasContratadas()));
+        String ufLocalAtendimento = textoOpcional(dados.ufLocalAtendimento());
+        demanda.setUfLocalAtendimento(ufLocalAtendimento == null ? null : ufLocalAtendimento.toUpperCase(Locale.ROOT));
+    }
+
+    private String textoOpcional(String valor) {
+        return valor == null || valor.isBlank() ? null : valor.trim();
     }
 }

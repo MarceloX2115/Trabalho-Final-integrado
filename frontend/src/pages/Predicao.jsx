@@ -18,6 +18,11 @@ const VAZIO = {
   registroOperadora: '',
   uf: '',
   dataAbertura: '',
+  formaContatoAns: '',
+  modalidadeOperadora: '',
+  epocaAdesaoPlano: '',
+  tiposCoberturasContratadas: '',
+  ufLocalAtendimento: '',
 }
 
 // Tela de Predição: formulário da demanda. O fluxo tem dois passos na API:
@@ -37,7 +42,7 @@ export default function Predicao() {
   // Já limpo a entrada enquanto a pessoa digita: UF sempre maiúscula e registro só com números
   const alterar = (campo) => (evento) => {
     let valor = evento.target.value
-    if (campo === 'uf') valor = valor.toUpperCase().slice(0, 2)
+    if (campo === 'uf' || campo === 'ufLocalAtendimento') valor = valor.toUpperCase().slice(0, 2)
     if (campo === 'registroOperadora') valor = valor.replace(/\D/g, '').slice(0, 6)
     const novos = { ...dados, [campo]: valor }
     setDados(novos)
@@ -74,6 +79,11 @@ export default function Predicao() {
         assunto: dados.assunto.trim(),
         tipoPlano: dados.tipoPlano.trim(),
         uf: dados.uf.trim().toUpperCase(),
+        formaContatoAns: dados.formaContatoAns.trim(),
+        modalidadeOperadora: dados.modalidadeOperadora.trim() || null,
+        epocaAdesaoPlano: dados.epocaAdesaoPlano.trim() || null,
+        tiposCoberturasContratadas: dados.tiposCoberturasContratadas.trim() || null,
+        ufLocalAtendimento: dados.ufLocalAtendimento.trim().toUpperCase() || null,
       }
       let demandaId = demandaPendente
       if (demandaId) {
@@ -200,6 +210,66 @@ export default function Predicao() {
               max={hojeISO()}
               onChange={alterar('dataAbertura')}
               onBlur={sair('dataAbertura')}
+            />
+          </Campo>
+
+          <Campo rotulo="Forma de contato com a ANS" erro={mostrarErro('formaContatoAns')} ajuda="Até 100 caracteres">
+            <input
+              value={dados.formaContatoAns}
+              onChange={alterar('formaContatoAns')}
+              onBlur={sair('formaContatoAns')}
+              maxLength={120}
+              placeholder="Ex.: Central de atendimento telefônico"
+            />
+          </Campo>
+
+          <Campo
+            rotulo="UF do local de atendimento"
+            erro={mostrarErro('ufLocalAtendimento')}
+            ajuda="Opcional · sigla do estado"
+          >
+            <input
+              list="lista-ufs"
+              value={dados.ufLocalAtendimento}
+              onChange={alterar('ufLocalAtendimento')}
+              onBlur={sair('ufLocalAtendimento')}
+              placeholder="Ex.: PI"
+              autoComplete="off"
+            />
+          </Campo>
+
+          <Campo rotulo="Modalidade da operadora" erro={mostrarErro('modalidadeOperadora')} ajuda="Opcional · até 100 caracteres">
+            <input
+              value={dados.modalidadeOperadora}
+              onChange={alterar('modalidadeOperadora')}
+              onBlur={sair('modalidadeOperadora')}
+              maxLength={120}
+              placeholder="Ex.: Medicina de grupo"
+            />
+          </Campo>
+
+          <Campo rotulo="Época de adesão ao plano" erro={mostrarErro('epocaAdesaoPlano')} ajuda="Opcional · até 100 caracteres">
+            <input
+              value={dados.epocaAdesaoPlano}
+              onChange={alterar('epocaAdesaoPlano')}
+              onBlur={sair('epocaAdesaoPlano')}
+              maxLength={120}
+              placeholder="Ex.: Posterior à Lei 9.656/98"
+            />
+          </Campo>
+
+          <Campo
+            rotulo="Tipos de coberturas contratadas"
+            erro={mostrarErro('tiposCoberturasContratadas')}
+            ajuda="Opcional · até 100 caracteres"
+            largo
+          >
+            <input
+              value={dados.tiposCoberturasContratadas}
+              onChange={alterar('tiposCoberturasContratadas')}
+              onBlur={sair('tiposCoberturasContratadas')}
+              maxLength={120}
+              placeholder="Ex.: Ambulatorial + Hospitalar com obstetrícia"
             />
           </Campo>
         </div>

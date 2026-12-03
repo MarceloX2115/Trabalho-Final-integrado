@@ -19,8 +19,9 @@ import java.util.concurrent.ThreadLocalRandom;
 public class SimuladoModeloPredicaoClient implements ModeloPredicaoClient {
 
     private static final String VERSAO_SIMULADA = "simulado-0.1";
-    private static final List<String> ATRIBUTOS =
-            List.of("assunto", "natureza_nip", "tipo_plano", "registro_operadora", "uf", "mes_abertura");
+    private static final List<String> ATRIBUTOS = List.of("assunto", "natureza_nip", "tipo_plano", "registro_operadora",
+            "uf", "mes_abertura", "forma_contato_ans", "modalidade_operadora", "epoca_adesao_plano",
+            "tipos_coberturas_contratadas", "uf_local_atendimento");
 
     public SimuladoModeloPredicaoClient() {
         log.warn("Modo simulado do modelo ATIVO (MODEL_MOCK=true): as predições são geradas aleatoriamente");
@@ -31,6 +32,7 @@ public class SimuladoModeloPredicaoClient implements ModeloPredicaoClient {
         ThreadLocalRandom aleatorio = ThreadLocalRandom.current();
         BigDecimal probabilidade = arredondar(aleatorio.nextDouble(0.05, 0.95));
         List<FatorPredicao> fatores = ATRIBUTOS.stream()
+                .filter(atributo -> foiInformado(entrada, atributo))
                 .map(atributo -> new FatorPredicao(atributo, arredondar(aleatorio.nextDouble(-0.3, 0.3))))
                 .sorted(Comparator.comparing((FatorPredicao fator) -> fator.contribuicao().abs()).reversed())
                 .limit(3)
@@ -42,6 +44,18 @@ public class SimuladoModeloPredicaoClient implements ModeloPredicaoClient {
                 fatores,
                 VERSAO_SIMULADA
         );
+    }
+
+    private boolean foiInformado(ModeloPredicaoRequest entrada, String atributo) {
+        String valor = switch (atributo) {
+            case "modalidade_operadora" -> entrada.modalidadeOperadora();
+            case "epoca_adesao_plano" -> entrada.epocaAdesaoPlano();
+            case "tipos_coberturas_contratadas" -> entrada.tiposCoberturasContratadas();
+            case "uf_local_atendimento" -> entrada.ufLocalAtendimento();
+            case "forma_contato_ans" -> entrada.formaContatoAns();
+            default -> atributo;
+        };
+        return valor != null && !valor.isBlank();
     }
 
     private String classificarFaixa(double probabilidade) {
