@@ -33,7 +33,7 @@ Origem de todos: ANS, Dados Abertos (arquivo `pda-013-demandas_dos_consumidores_
 | --- | --- | --- | --- | --- |
 | `DT_ABERTURA_DEMANDA` | Data de abertura da demanda | Data (AAAA-MM-DD) | Datas de 2025; no modelo, usada só como **mês** (1–12) | 0,00% |
 | `FORMA_CONTATO_ANS` | Canal usado pelo consumidor para registrar a demanda | Texto categórico | 13 categorias | 0,00% |
-| `ASSUNTO` | Tema da reclamação | Texto categórico | 40 categorias | 0,00% |
+| `ASSUNTO` | Tema da reclamação | Texto categórico | 20 categorias (40 valores brutos antes de remover espaços) | 0,00% |
 | `REGISTRO_OPERADORA` | Registro da operadora na ANS | Código (texto, 6 dígitos) | 901 operadoras | 0,02% |
 | `MODALIDADE_OPERADORA` | Modalidade da operadora (ex.: medicina de grupo, cooperativa) | Texto categórico | 9 categorias | 0,02% |
 | `TIPO_PLANO_CONTRATADO` | Tipo de contratação do plano | Texto categórico | 3 categorias | 1,56% |
@@ -176,6 +176,8 @@ As regras que valem para **um caso individual** são verificadas na entrada da A
 | Problema | Antes | Tratamento | Depois |
 | --- | --- | --- | --- |
 | Textos de `ASSUNTO` com espaços nas pontas | 4.099 | Remoção dos espaços | 0 |
+| Categorias de `ASSUNTO` | 40 | Remoção de espaços | 20 |
+| Codificação incorreta em `ASSUNTO` | 1 | Correção para "Prazos Máximos para Atendimento" | 0 |
 | "-" em `EPOCA_ADESAO_PLANO` | 5.077 | Padronizado como ausente | 0 |
 | Idades implausíveis | 8 | Atributo removido na v1.1.0 | — |
 | Sexo com valor inválido ("S") | 2 | Atributo removido na v1.1.0 | — |
