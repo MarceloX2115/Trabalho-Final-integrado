@@ -31,28 +31,12 @@
     "tipo": "string",
     "obrigatorio": false
   },
-  "IDADE_BENEFICIARIO": {
-    "tipo": "number (0 a 110)",
-    "obrigatorio": false
-  },
-  "SEXO_BENEFICIARIO": {
-    "tipo": "string (M/F)",
-    "obrigatorio": false
-  },
   "UF_BENEFICIARIO": {
     "tipo": "string (UF)",
     "obrigatorio": false
   },
-  "MUNICIPIO_BENEFICIARIO": {
-    "tipo": "string",
-    "obrigatorio": false
-  },
   "UF_LOCAL_ATENDIMENTO": {
     "tipo": "string (UF)",
-    "obrigatorio": false
-  },
-  "CD_MUNICIPIO_LOCAL_ATENDIMENTO": {
-    "tipo": "string/int",
     "obrigatorio": false
   },
   "NATUREZA_NIP": {
