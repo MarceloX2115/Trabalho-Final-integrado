@@ -131,10 +131,6 @@ ul { padding-left: 1.2rem; }
 }
 .aviso-decisao span { font-size: 1.2rem; line-height: 1.2; }
 .aviso-decisao p { margin: 0; }
-.a-preencher {
-  background: #fff4cc; color: #7a5b00; border: 1px dashed #e0c25a; border-radius: 6px;
-  padding: 0 6px; font-size: 0.85em; font-weight: 600; display: inline-block;
-}
 
 /* Selos */
 .selo {

@@ -28,6 +28,9 @@ export const api = {
   decidirRevisao: (pedidoId, status) =>
     requisicao(`/revisoes/${pedidoId}/status`, { metodo: 'PUT', corpo: { status } }), // só GESTOR
 
+  // Informações do modelo (qualquer usuário logado): versão, data de treino, métricas e faixas
+  modeloInfo: () => requisicao('/modelo/info'),
+
   // Auditoria (só GESTOR). Traduz os filtros da tela para os parâmetros da API, omitindo os vazios,
   // e converte cada item da página no formato { predicao, assunto, uf, revisao } usado em Auditoria.jsx.
   // O demandaId é copiado de item.demanda.id porque a tela monta o link da demanda com p.demandaId.

@@ -45,14 +45,6 @@ export function SeloRevisao({ status }) {
   return <span className={`selo selo-${s.classe}`}>{s.texto}</span>
 }
 
-// Mostra o valor ou, se ainda estiver vazio, uma marcação amarela "a preencher"
-export function APreencher({ valor, formatar = (v) => v, texto = 'a preencher com o model card' }) {
-  if (valor === null || valor === undefined || valor === '') {
-    return <span className="a-preencher">{texto}</span>
-  }
-  return <>{formatar(valor)}</>
-}
-
 // Lista dos principais fatores. A barra é proporcional ao peso de cada fator
 // e a cor mostra se ele aumenta (vermelho) ou diminui (verde) o risco.
 export function ListaFatores({ fatores }) {

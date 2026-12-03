@@ -1,10 +1,46 @@
-import { APreencher } from '../components/Comuns'
+import { useEffect, useState } from 'react'
+import { api } from '../api/endpoints'
 import { formatarData, formatarPercentual } from '../conteudo/rotulos'
 import { TRANSPARENCIA as T } from '../conteudo/transparencia'
 
-// Tela de Transparência. Todo o texto vem de conteudo/transparencia.js.
+const INDISPONIVEL = 'informação indisponível no momento'
+
+// Pega o último número de um texto como "0.35 <= probabilidade < 0.6" (aqui, 0.6)
+function extrairCorte(texto) {
+  const numeros = String(texto ?? '').match(/\d+(?:[.,]\d+)?/g)
+  return numeros ? Number(numeros.at(-1).replace(',', '.')) : null
+}
+
+// As chaves das faixas vêm do arquivo de metadados ("Baixo", "Medio"...); comparo sem acento e sem caixa
+function faixaDoModelo(faixas, nome) {
+  const normalizar = (t) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+  const chave = Object.keys(faixas || {}).find((k) => normalizar(k) === nome)
+  return chave ? extrairCorte(faixas[chave]) : null
+}
+
+// Tela de Transparência. Os textos vêm de conteudo/transparencia.js; versão, data de treino,
+// métricas e faixas vêm da API (GET /modelo/info), que lê os metadados gerados no treino.
 export default function Transparencia() {
-  const m = T.metricas
+  const [info, setInfo] = useState(null)
+  const [carregando, setCarregando] = useState(true)
+
+  useEffect(() => {
+    let ativo = true
+    api
+      .modeloInfo()
+      .then((dados) => ativo && setInfo(dados))
+      .catch(() => ativo && setInfo(null))
+      .finally(() => ativo && setCarregando(false))
+    return () => {
+      ativo = false
+    }
+  }, [])
+
+  const m = info?.metricas || {}
+  const baixoAte = faixaDoModelo(info?.faixasRisco, 'baixo')
+  const medioAte = faixaDoModelo(info?.faixasRisco, 'medio')
+  const valor = (v, formatar) => <ValorDoModelo valor={v} formatar={formatar} carregando={carregando} />
+
   return (
     <section className="pagina-texto">
       <header className="pagina-cabecalho">
@@ -19,15 +55,11 @@ export default function Transparencia() {
       <div className="cartao destaque-info">
         <div>
           <span>Versão do modelo</span>
-          <strong>
-            <APreencher valor={T.versaoModelo} texto="a preencher" />
-          </strong>
+          <strong>{valor(info?.versao)}</strong>
         </div>
         <div>
           <span>Data do treino</span>
-          <strong>
-            <APreencher valor={T.dataTreino} formatar={formatarData} texto="a preencher" />
-          </strong>
+          <strong>{valor(info?.dataTreino, formatarData)}</strong>
         </div>
         <div>
           <span>Métrica principal</span>
@@ -50,8 +82,7 @@ export default function Transparencia() {
           <strong>Fonte:</strong> {T.dados.fonte}
         </p>
         <p>
-          <strong>Período:</strong> <APreencher valor={T.dados.periodo} /> · <strong>Volume:</strong>{' '}
-          <APreencher valor={T.dados.quantidade} />
+          <strong>Período:</strong> {T.dados.periodo} · <strong>Volume:</strong> {T.dados.quantidade}
         </p>
         <h3>Informações que o modelo considera</h3>
         <ul>
@@ -73,28 +104,38 @@ export default function Transparencia() {
         <h2>Desempenho</h2>
         <p>{T.metricaPrincipal.porque}</p>
         <div className="metricas">
-          <Metrica nome="Recall" valor={m.recall} ajuda="dos casos não resolvidos, quantos o modelo identifica" />
-          <Metrica nome="Precisão" valor={m.precisao} ajuda="dos casos marcados como risco, quantos de fato não se resolveram" />
-          <Metrica nome="F1" valor={m.f1} ajuda="equilíbrio entre recall e precisão" />
-          <Metrica nome="ROC-AUC" valor={m.rocAuc} ajuda="capacidade geral de separar os dois grupos" />
+          <Metrica nome="Recall" ajuda="dos casos não resolvidos, quantos o modelo identifica">
+            {valor(m.recall, formatarPercentual)}
+          </Metrica>
+          <Metrica nome="Precisão" ajuda="dos casos marcados como risco, quantos de fato não se resolveram">
+            {valor(m.precision, formatarPercentual)}
+          </Metrica>
+          <Metrica nome="F1" ajuda="equilíbrio entre recall e precisão">
+            {valor(m.f1_score, formatarPercentual)}
+          </Metrica>
+          <Metrica nome="ROC-AUC" ajuda="capacidade geral de separar os dois grupos">
+            {valor(m.roc_auc, formatarPercentual)}
+          </Metrica>
         </div>
         <p className="texto-suave">Medido em um conjunto de teste separado, que o modelo não viu durante o treino.</p>
 
         <h3>Como as faixas são definidas</h3>
-        <ul>
-          <li>
-            <strong>Risco baixo:</strong> probabilidade até{' '}
-            <APreencher valor={T.faixas.baixoAte} formatar={formatarPercentual} texto="a preencher" />
-          </li>
-          <li>
-            <strong>Risco médio:</strong> acima disso e até{' '}
-            <APreencher valor={T.faixas.medioAte} formatar={formatarPercentual} texto="a preencher" />
-          </li>
-          <li>
-            <strong>Risco alto:</strong> acima de{' '}
-            <APreencher valor={T.faixas.medioAte} formatar={formatarPercentual} texto="a preencher" />
-          </li>
-        </ul>
+        {carregando || baixoAte === null || medioAte === null ? (
+          <p>{valor(null)}</p>
+        ) : (
+          <ul>
+            <li>
+              <strong>Risco baixo:</strong> probabilidade abaixo de {formatarPercentual(baixoAte)}
+            </li>
+            <li>
+              <strong>Risco médio:</strong> de {formatarPercentual(baixoAte)} até abaixo de{' '}
+              {formatarPercentual(medioAte)}
+            </li>
+            <li>
+              <strong>Risco alto:</strong> {formatarPercentual(medioAte)} ou mais
+            </li>
+          </ul>
+        )}
       </article>
 
       <article className="cartao">
@@ -115,14 +156,21 @@ export default function Transparencia() {
   )
 }
 
-function Metrica({ nome, valor, ajuda }) {
+function Metrica({ nome, ajuda, children }) {
   return (
     <div className="metrica">
       <span>{nome}</span>
-      <strong>
-        <APreencher valor={valor} formatar={formatarPercentual} texto="a preencher" />
-      </strong>
+      <strong>{children}</strong>
       <small>{ajuda}</small>
     </div>
   )
+}
+
+// Valor vindo de GET /modelo/info. Se a chamada falhou ou o campo não veio, avisa em vez de inventar.
+function ValorDoModelo({ valor, formatar = (v) => v, carregando }) {
+  if (carregando) return <span className="texto-suave">carregando…</span>
+  if (valor === null || valor === undefined || valor === '') {
+    return <span className="texto-suave">{INDISPONIVEL}</span>
+  }
+  return <>{formatar(valor)}</>
 }

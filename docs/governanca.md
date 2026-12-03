@@ -239,7 +239,8 @@ O gestor audita, mas não altera demandas nem gera predições (**segregação d
 | **Criptografia em trânsito** | Conexão com o banco via SSL (`sslmode=require`) |
 | **Exposição do banco** | Data API do Supabase desativada; só a API do sistema acessa o banco; RLS ativo |
 | **Gestão de segredos** | Credenciais em arquivo local e variáveis de ambiente, fora do repositório |
-| **Registro de acessos e operações** | Tabela `registro_operacao` (quem, o quê, quando) e histórico imutável de predições |
+| **Registro de operações** | Tabela `registro_operacao`: quem criou, alterou ou excluiu dados, gerou predições ou decidiu revisões, e quando |
+| **Histórico imutável** | Cada predição gera uma linha nova; resultados anteriores nunca são sobrescritos nem apagados |
 | **Preservação** | Exclusão lógica de demandas: nada usado em uma decisão é apagado |
 | **Validação de entrada** | Regras de qualidade na API, com mensagens padronizadas |
 

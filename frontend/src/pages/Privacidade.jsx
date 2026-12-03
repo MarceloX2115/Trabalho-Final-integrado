@@ -1,4 +1,3 @@
-import { APreencher } from '../components/Comuns'
 import { PRIVACIDADE as P } from '../conteudo/privacidade'
 
 // Tela de Privacidade (LGPD): o que coleto, para quê, por quanto tempo e quem acessa.
@@ -52,14 +51,11 @@ export default function Privacidade() {
       <article className="cartao">
         <h2>Por quanto tempo guardamos</h2>
         <ul>
-          <li>
-            <strong>Registro de predições e pedidos de revisão:</strong>{' '}
-            <APreencher valor={P.retencao.predicoes} texto="a definir no documento de governança" />
-          </li>
-          <li>
-            <strong>Contas de usuários:</strong>{' '}
-            <APreencher valor={P.retencao.usuarios} texto="a definir no documento de governança" />
-          </li>
+          {P.retencao.map((r) => (
+            <li key={r.dados}>
+              <strong>{r.dados}:</strong> {r.prazo}
+            </li>
+          ))}
         </ul>
       </article>
 
@@ -88,8 +84,7 @@ export default function Privacidade() {
           pedido fica registrado e é analisado pelo gestor.
         </p>
         <p>
-          <strong>Controlador:</strong> <APreencher valor={P.controlador} texto="a definir" /> ·{' '}
-          <strong>Encarregado (DPO):</strong> <APreencher valor={P.encarregado} texto="a definir" />
+          <strong>Controlador:</strong> {P.controlador} · <strong>Encarregado (DPO):</strong> {P.encarregado}
         </p>
       </article>
     </section>

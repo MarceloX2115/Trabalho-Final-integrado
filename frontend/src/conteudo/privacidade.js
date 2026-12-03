@@ -1,15 +1,16 @@
 // Textos da tela de Privacidade. Escrevi com base no que o sistema realmente guarda
-// (entidades Usuario, DemandaAnalise, Predicao e PedidoRevisao) e no documento de governança.
-// TODO: preencher controlador, encarregado e prazos de retenção (aparecem como "a definir" enquanto forem null).
+// (entidades Usuario, DemandaAnalise, Predicao, PedidoRevisao e RegistroOperacao) e no documento de governança.
 
 export const PRIVACIDADE = {
-  controlador: null, // ex.: 'Operadora X (ouvidoria)' ou 'ANS' — conforme o documento de governança
-  encarregado: null, // ex.: 'encarregado@exemplo.com'
+  controlador: 'Agência Nacional de Saúde Suplementar (ANS)',
+  encarregado: 'Encarregado pelo tratamento de dados pessoais da ANS',
 
   coleta: [
     {
       grupo: 'Dados da demanda',
-      itens: 'Assunto, natureza da NIP, tipo de plano, registro ANS da operadora, UF e data de abertura.',
+      itens:
+        'Assunto, natureza da NIP, forma de contato com a ANS, tipo de plano, época de adesão, coberturas ' +
+        'contratadas, registro ANS e modalidade da operadora, UF, UF do local de atendimento e data de abertura.',
       finalidade: 'Registrar a demanda e estimar o risco de ela não ser resolvida na mediação.',
     },
     {
@@ -25,7 +26,7 @@ export const PRIVACIDADE = {
     },
     {
       grupo: 'Pedidos de revisão humana',
-      itens: 'Predição ligada, quem pediu, motivo, status e data.',
+      itens: 'Predição ligada, quem pediu, motivo, status, quem decidiu e data.',
       finalidade: 'Garantir a revisão de decisões automatizadas (LGPD, art. 20).',
     },
   ],
@@ -38,12 +39,17 @@ export const PRIVACIDADE = {
   minimizacao:
     'O formulário pede a data completa porque ela faz parte do registro da demanda. Para o modelo, a data é ' +
     'generalizada em mês, já que a data exata, junto com UF e operadora, poderia ajudar a identificar o ' +
-    'beneficiário (princípio da necessidade).',
+    'beneficiário (princípio da necessidade). Idade, sexo e município do beneficiário não são coletados pelo ' +
+    'sistema nem usados pelo modelo.',
 
-  retencao: {
-    predicoes: null, // ex.: '5 anos, para fins de auditoria'
-    usuarios: null, // ex.: 'enquanto a conta estiver ativa'
-  },
+  retencao: [
+    {
+      dados: 'Demandas, predições e pedidos de revisão',
+      prazo: '5 anos, prazo da ação punitiva da administração pública federal (Lei 9.873/1999).',
+    },
+    { dados: 'Registro de operações', prazo: '5 anos.' },
+    { dados: 'Contas de usuários', prazo: 'enquanto houver registros ligados a elas.' },
+  ],
 
   acesso: [
     { perfil: 'Operador', pode: 'Cadastrar demandas, gerar predições e pedir revisão apenas das próprias demandas.' },
@@ -56,5 +62,7 @@ export const PRIVACIDADE = {
     'As permissões são checadas no servidor, não apenas na tela.',
     'Senhas guardadas com hash BCrypt.',
     'Conexão com o banco de dados criptografada (SSL).',
+    'Exclusão lógica: dados usados em decisões não são apagados.',
+    'Registro das operações que alteram dados (cadastros, alterações, exclusões, predições e revisões), para auditoria.',
   ],
 }
