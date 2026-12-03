@@ -53,7 +53,16 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErroResposta> tratarParametroInvalido(MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
-        return responder(HttpStatus.BAD_REQUEST, "Valor inválido para o parâmetro '" + ex.getName() + "'", request);
+        Class<?> tipoEsperado = ex.getRequiredType();
+        String complemento = tipoEsperado != null && Temporal.class.isAssignableFrom(tipoEsperado)
+                ? ". Use o formato AAAA-MM-DD"
+                : "";
+        return responder(HttpStatus.BAD_REQUEST, "Valor inválido para o parâmetro '" + ex.getName() + "'" + complemento, request);
+    }
+
+    @ExceptionHandler(RequisicaoInvalidaException.class)
+    public ResponseEntity<ErroResposta> tratarRequisicaoInvalida(RequisicaoInvalidaException ex, HttpServletRequest request) {
+        return responder(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
     }
 
     @ExceptionHandler(CredenciaisInvalidasException.class)

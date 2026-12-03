@@ -86,7 +86,7 @@ public class PredicaoService {
                 .toList();
     }
 
-    private List<FatorPredicao> lerFatores(String fatoresEmJson) {
+    List<FatorPredicao> lerFatores(String fatoresEmJson) {
         if (fatoresEmJson == null || fatoresEmJson.isBlank()) {
             return List.of();
         }

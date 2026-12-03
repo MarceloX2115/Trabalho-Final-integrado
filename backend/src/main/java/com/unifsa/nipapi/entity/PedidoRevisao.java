@@ -47,6 +47,13 @@ public class PedidoRevisao {
     @Column(name = "data_solicitacao", nullable = false, updatable = false)
     private LocalDateTime dataSolicitacao;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "decidido_por_id")
+    private Usuario decididoPor;
+
+    @Column(name = "data_decisao")
+    private LocalDateTime dataDecisao;
+
     @PrePersist
     void preencherDataSolicitacao() {
         dataSolicitacao = LocalDateTime.now();
