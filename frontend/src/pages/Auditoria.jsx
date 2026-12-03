@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api/endpoints'
 import { Alerta, Carregando, SeloFaixa, SeloRevisao } from '../components/Comuns'
+import { rotuloAssunto } from '../conteudo/opcoes'
 import { faixa, formatarDataHora, formatarPercentual, rotuloFator } from '../conteudo/rotulos'
 
 const FILTROS_VAZIOS = { inicio: '', fim: '', usuarioId: '', faixa: '', comRevisao: '' }
@@ -202,7 +203,7 @@ function LinhaAuditoria({ p, assunto, uf, revisao, aberta, alternar, decidir, de
         <td>
           <Link to={`/demandas/${p.demandaId}/resultado?predicao=${p.id}`}>nº {p.demandaId}</Link>
           <div className="texto-suave">
-            {assunto} · {uf}
+            <span title={assunto}>{rotuloAssunto(assunto)}</span> · {uf}
           </div>
         </td>
         <td>

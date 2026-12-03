@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api/endpoints'
 import { useAuth } from '../auth/AuthContext'
 import { Alerta, Carregando, SeloFaixa } from '../components/Comuns'
+import { rotuloAssunto } from '../conteudo/opcoes'
 import { formatarData, formatarDataHora } from '../conteudo/rotulos'
 
 // Lista das demandas do operador logado, com a última faixa de cada uma.
@@ -118,7 +119,7 @@ export default function MinhasAnalises() {
                 return (
                   <tr key={d.id}>
                     <td>{d.id}</td>
-                    <td>{d.assunto}</td>
+                    <td title={d.assunto}>{rotuloAssunto(d.assunto)}</td>
                     <td>{d.uf}</td>
                     <td>{formatarData(d.dataAbertura)}</td>
                     <td>{ultima ? formatarDataHora(ultima.dataHora) : '—'}</td>

@@ -3,10 +3,14 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../api/endpoints'
 import { Alerta } from '../components/Comuns'
 import {
+  EPOCAS_ADESAO_PLANO,
+  FORMAS_CONTATO_ANS,
+  GRUPOS_ASSUNTO,
   hojeISO,
+  MODALIDADES_OPERADORA,
   NATUREZAS_NIP,
-  SUGESTOES_ASSUNTO,
-  SUGESTOES_TIPO_PLANO,
+  TIPOS_COBERTURAS,
+  TIPOS_PLANO,
   UFS,
   validarDemanda,
 } from '../conteudo/opcoes'
@@ -133,20 +137,20 @@ export default function Predicao() {
 
       <form className="cartao formulario" onSubmit={aoEnviar} noValidate>
         <div className="grade-2">
-          <Campo rotulo="Assunto" erro={mostrarErro('assunto')} ajuda="Até 150 caracteres" largo>
-            <input
-              list="lista-assuntos"
-              value={dados.assunto}
-              onChange={alterar('assunto')}
-              onBlur={sair('assunto')}
-              maxLength={200}
-              placeholder="Ex.: Cobertura assistencial"
-            />
-            <datalist id="lista-assuntos">
-              {SUGESTOES_ASSUNTO.map((a) => (
-                <option key={a} value={a} />
+          <Campo rotulo="Assunto" erro={mostrarErro('assunto')} ajuda="Classificação da ANS para a reclamação" largo>
+            {/* Mostro só a última parte do assunto, agrupada pela categoria; o valor enviado é o texto completo */}
+            <select value={dados.assunto} onChange={alterar('assunto')} onBlur={sair('assunto')}>
+              <option value="">Selecione…</option>
+              {GRUPOS_ASSUNTO.map((g) => (
+                <optgroup key={g.grupo} label={g.grupo}>
+                  {g.opcoes.map((o) => (
+                    <option key={o.valor} value={o.valor}>
+                      {o.rotulo}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
-            </datalist>
+            </select>
           </Campo>
 
           <Campo rotulo="Natureza da NIP" erro={mostrarErro('naturezaNip')}>
@@ -161,19 +165,12 @@ export default function Predicao() {
           </Campo>
 
           <Campo rotulo="Tipo de plano" erro={mostrarErro('tipoPlano')}>
-            <input
-              list="lista-planos"
-              value={dados.tipoPlano}
-              onChange={alterar('tipoPlano')}
-              onBlur={sair('tipoPlano')}
-              maxLength={80}
-              placeholder="Ex.: Coletivo empresarial"
+            <ListaDeOpcoes
+              valor={dados.tipoPlano}
+              opcoes={TIPOS_PLANO}
+              aoMudar={alterar('tipoPlano')}
+              aoSair={sair('tipoPlano')}
             />
-            <datalist id="lista-planos">
-              {SUGESTOES_TIPO_PLANO.map((p) => (
-                <option key={p} value={p} />
-              ))}
-            </datalist>
           </Campo>
 
           <Campo rotulo="Registro ANS da operadora" erro={mostrarErro('registroOperadora')} ajuda="6 dígitos">
@@ -213,13 +210,12 @@ export default function Predicao() {
             />
           </Campo>
 
-          <Campo rotulo="Forma de contato com a ANS" erro={mostrarErro('formaContatoAns')} ajuda="Até 100 caracteres">
-            <input
-              value={dados.formaContatoAns}
-              onChange={alterar('formaContatoAns')}
-              onBlur={sair('formaContatoAns')}
-              maxLength={120}
-              placeholder="Ex.: Central de atendimento telefônico"
+          <Campo rotulo="Forma de contato com a ANS" erro={mostrarErro('formaContatoAns')}>
+            <ListaDeOpcoes
+              valor={dados.formaContatoAns}
+              opcoes={FORMAS_CONTATO_ANS}
+              aoMudar={alterar('formaContatoAns')}
+              aoSair={sair('formaContatoAns')}
             />
           </Campo>
 
@@ -238,38 +234,38 @@ export default function Predicao() {
             />
           </Campo>
 
-          <Campo rotulo="Modalidade da operadora" erro={mostrarErro('modalidadeOperadora')} ajuda="Opcional · até 100 caracteres">
-            <input
-              value={dados.modalidadeOperadora}
-              onChange={alterar('modalidadeOperadora')}
-              onBlur={sair('modalidadeOperadora')}
-              maxLength={120}
-              placeholder="Ex.: Medicina de grupo"
+          <Campo rotulo="Modalidade da operadora" erro={mostrarErro('modalidadeOperadora')} ajuda="Opcional">
+            <ListaDeOpcoes
+              valor={dados.modalidadeOperadora}
+              opcoes={MODALIDADES_OPERADORA}
+              aoMudar={alterar('modalidadeOperadora')}
+              aoSair={sair('modalidadeOperadora')}
+              opcional
             />
           </Campo>
 
-          <Campo rotulo="Época de adesão ao plano" erro={mostrarErro('epocaAdesaoPlano')} ajuda="Opcional · até 100 caracteres">
-            <input
-              value={dados.epocaAdesaoPlano}
-              onChange={alterar('epocaAdesaoPlano')}
-              onBlur={sair('epocaAdesaoPlano')}
-              maxLength={120}
-              placeholder="Ex.: Posterior à Lei 9.656/98"
+          <Campo rotulo="Época de adesão ao plano" erro={mostrarErro('epocaAdesaoPlano')} ajuda="Opcional">
+            <ListaDeOpcoes
+              valor={dados.epocaAdesaoPlano}
+              opcoes={EPOCAS_ADESAO_PLANO}
+              aoMudar={alterar('epocaAdesaoPlano')}
+              aoSair={sair('epocaAdesaoPlano')}
+              opcional
             />
           </Campo>
 
           <Campo
             rotulo="Tipos de coberturas contratadas"
             erro={mostrarErro('tiposCoberturasContratadas')}
-            ajuda="Opcional · até 100 caracteres"
+            ajuda="Opcional"
             largo
           >
-            <input
-              value={dados.tiposCoberturasContratadas}
-              onChange={alterar('tiposCoberturasContratadas')}
-              onBlur={sair('tiposCoberturasContratadas')}
-              maxLength={120}
-              placeholder="Ex.: Ambulatorial + Hospitalar com obstetrícia"
+            <ListaDeOpcoes
+              valor={dados.tiposCoberturasContratadas}
+              opcoes={TIPOS_COBERTURAS}
+              aoMudar={alterar('tiposCoberturasContratadas')}
+              aoSair={sair('tiposCoberturasContratadas')}
+              opcional
             />
           </Campo>
         </div>
@@ -299,6 +295,21 @@ export default function Predicao() {
         </div>
       </form>
     </section>
+  )
+}
+
+// Lista de seleção com os valores aceitos pelo modelo. Nos campos opcionais, a primeira opção deixa o campo vazio
+// (não chamei de "Não informado" porque a época de adesão já tem o valor "NÃO INFORMADO", que é outra coisa).
+function ListaDeOpcoes({ valor, opcoes, aoMudar, aoSair, opcional = false }) {
+  return (
+    <select value={valor} onChange={aoMudar} onBlur={aoSair}>
+      <option value="">{opcional ? 'Selecione… (opcional)' : 'Selecione…'}</option>
+      {opcoes.map((o) => (
+        <option key={o} value={o}>
+          {o}
+        </option>
+      ))}
+    </select>
   )
 }
 

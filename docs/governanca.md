@@ -32,12 +32,12 @@ Origem de todos: ANS, Dados Abertos (arquivo `pda-013-demandas_dos_consumidores_
 | Coluna | Descrição | Tipo | Valores válidos | Faltantes |
 | --- | --- | --- | --- | --- |
 | `DT_ABERTURA_DEMANDA` | Data de abertura da demanda | Data (AAAA-MM-DD) | Datas de 2025; no modelo, usada só como **mês** (1–12) | 0,00% |
-| `FORMA_CONTATO_ANS` | Canal usado pelo consumidor para registrar a demanda | Texto categórico | 13 categorias | 0,00% |
+| `FORMA_CONTATO_ANS` | Canal usado pelo consumidor para registrar a demanda | Texto categórico | 12 categorias usadas pelo modelo | 0,00% |
 | `ASSUNTO` | Tema da reclamação | Texto categórico | 20 categorias (40 valores brutos antes de remover espaços) | 0,00% |
 | `REGISTRO_OPERADORA` | Registro da operadora na ANS | Código (texto, 6 dígitos) | 901 operadoras | 0,02% |
 | `MODALIDADE_OPERADORA` | Modalidade da operadora (ex.: medicina de grupo, cooperativa) | Texto categórico | 9 categorias | 0,02% |
 | `TIPO_PLANO_CONTRATADO` | Tipo de contratação do plano | Texto categórico | 3 categorias | 1,56% |
-| `EPOCA_ADESAO_PLANO` | Época de adesão em relação à Lei 9.656/98 | Texto categórico | 4 categorias (inclui "-" = não informado) | 0,00% |
+| `EPOCA_ADESAO_PLANO` | Época de adesão em relação à Lei 9.656/98 | Texto categórico | 3 categorias: ANTERIOR A 1999, POSTERIOR A 1999 e NÃO INFORMADO ("-" na base bruta é tratado como ausente) | 0,00% |
 | `TIPOS_COBERTURAS_CONTRATADAS` | Segmentação de cobertura do plano | Texto categórico | 14 categorias | 1,56% |
 | `UF_BENEFICIARIO` | UF de residência do beneficiário | Sigla | 27 siglas | 0,00% |
 | `UF_LOCAL_ATENDIMENTO` | UF onde o atendimento foi ou seria prestado | Sigla | 27 siglas | 20,25% |

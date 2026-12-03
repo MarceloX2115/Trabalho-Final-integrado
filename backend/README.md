@@ -285,16 +285,16 @@ Entrada enviada pela API (o mês vem de `dataAbertura`; opcionais não preenchid
 
 ```json
 {
-  "assunto": "Cobertura assistencial",
+  "assunto": "Produto ou Plano >> Cobertura >> Rol de Procedimentos e Cobertura Contratual",
   "natureza_nip": "Assistencial",
-  "tipo_plano": "Coletivo empresarial",
+  "tipo_plano": "Coletivo Empresarial",
   "registro_operadora": "326305",
   "uf": "SP",
   "mes_abertura": 10,
-  "forma_contato_ans": "Central de atendimento telefônico",
-  "modalidade_operadora": "Medicina de grupo",
-  "epoca_adesao_plano": "Posterior à Lei 9.656/98",
-  "tipos_coberturas_contratadas": "Ambulatorial + Hospitalar com obstetrícia",
+  "forma_contato_ans": "Telefone",
+  "modalidade_operadora": "Medicina de Grupo",
+  "epoca_adesao_plano": "POSTERIOR A 1999",
+  "tipos_coberturas_contratadas": "Ambulatorial + Hospitalar c/ Obstetrícia (A) + (H) + (OB)",
   "uf_local_atendimento": "PI"
 }
 ```

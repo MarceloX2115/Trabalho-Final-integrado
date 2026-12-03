@@ -10,6 +10,7 @@ import {
   SeloFaixa,
   SeloRevisao,
 } from '../components/Comuns'
+import { rotuloAssunto } from '../conteudo/opcoes'
 import { faixa, formatarData, formatarDataHora, formatarPercentual } from '../conteudo/rotulos'
 
 // Tela de Resultado. Pego o id da demanda pela URL e busco a demanda e as predições na API,
@@ -161,7 +162,7 @@ export default function Resultado() {
             {demanda && (
               <dl className="dados">
                 <dt>Assunto</dt>
-                <dd>{demanda.assunto}</dd>
+                <dd title={demanda.assunto}>{rotuloAssunto(demanda.assunto)}</dd>
                 <dt>Natureza da NIP</dt>
                 <dd>{demanda.naturezaNip}</dd>
                 <dt>Tipo de plano</dt>

@@ -43,6 +43,8 @@ public class DemandaController {
             {"timestamp":"2026-12-02T19:30:00-03:00","status":400,"erro":"Bad Request","mensagem":"Dados inválidos","caminho":"/demandas","campos":[{"campo":"uf","mensagem":"A UF deve ser uma das 27 siglas de unidades federativas do Brasil"}]}""";
     private static final String EXEMPLO_ERRO_400_NOVOS_CAMPOS = """
             {"timestamp":"2026-12-02T19:30:00-03:00","status":400,"erro":"Bad Request","mensagem":"Dados inválidos","caminho":"/demandas","campos":[{"campo":"formaContatoAns","mensagem":"A forma de contato com a ANS é obrigatória"},{"campo":"ufLocalAtendimento","mensagem":"A UF do local de atendimento deve ser uma das 27 siglas de unidades federativas do Brasil"}]}""";
+    private static final String EXEMPLO_ERRO_400_FORA_DA_LISTA = """
+            {"timestamp":"2026-12-02T19:30:00-03:00","status":400,"erro":"Bad Request","mensagem":"Dados inválidos","caminho":"/demandas","campos":[{"campo":"assunto","mensagem":"O assunto deve ser um dos 19 valores aceitos pelo modelo, escrito por completo (ex.: 'Produto ou Plano >> Cobertura >> Carência')"},{"campo":"tipoPlano","mensagem":"O tipo de plano deve ser um destes valores: Coletivo Empresarial; Coletivo por Adesão; Individual ou Familiar"}]}""";
     private static final String EXEMPLO_ERRO_403 = """
             {"timestamp":"2026-12-02T19:30:00-03:00","status":403,"erro":"Forbidden","mensagem":"Você só pode acessar ou alterar as demandas que cadastrou","caminho":"/demandas/7"}""";
     private static final String EXEMPLO_ERRO_404 = """
@@ -57,7 +59,8 @@ public class DemandaController {
     @ApiResponse(responseCode = "400", description = "Dados inválidos", content = @Content(
             schema = @Schema(implementation = ErroResposta.class), examples = {
             @ExampleObject(name = "UF inválida", value = EXEMPLO_ERRO_400),
-            @ExampleObject(name = "Forma de contato vazia e UF do atendimento inválida", value = EXEMPLO_ERRO_400_NOVOS_CAMPOS)}))
+            @ExampleObject(name = "Forma de contato vazia e UF do atendimento inválida", value = EXEMPLO_ERRO_400_NOVOS_CAMPOS),
+            @ExampleObject(name = "Valor fora da lista aceita pelo modelo", value = EXEMPLO_ERRO_400_FORA_DA_LISTA)}))
     public DemandaResponse criar(@Valid @RequestBody DemandaRequest dados,
                                  @AuthenticationPrincipal UsuarioAutenticado usuario) {
         return demandaService.criar(dados, usuario);
@@ -88,7 +91,8 @@ public class DemandaController {
     @ApiResponse(responseCode = "400", description = "Dados inválidos", content = @Content(
             schema = @Schema(implementation = ErroResposta.class), examples = {
             @ExampleObject(name = "UF inválida", value = EXEMPLO_ERRO_400),
-            @ExampleObject(name = "Forma de contato vazia e UF do atendimento inválida", value = EXEMPLO_ERRO_400_NOVOS_CAMPOS)}))
+            @ExampleObject(name = "Forma de contato vazia e UF do atendimento inválida", value = EXEMPLO_ERRO_400_NOVOS_CAMPOS),
+            @ExampleObject(name = "Valor fora da lista aceita pelo modelo", value = EXEMPLO_ERRO_400_FORA_DA_LISTA)}))
     @ApiResponse(responseCode = "403", description = "Demanda de outro usuário", content = @Content(
             schema = @Schema(implementation = ErroResposta.class), examples = @ExampleObject(value = EXEMPLO_ERRO_403)))
     @ApiResponse(responseCode = "404", description = "Demanda não encontrada ou excluída", content = @Content(
