@@ -19,5 +19,6 @@ public interface PedidoRevisaoRepository extends JpaRepository<PedidoRevisao, Lo
     @EntityGraph(attributePaths = {"usuario", "decididoPor", "predicao", "predicao.demanda"})
     Optional<PedidoRevisao> findWithRelacionamentosById(Long id);
 
+    @EntityGraph(attributePaths = {"usuario", "decididoPor", "predicao"})
     List<PedidoRevisao> findAllByPredicaoIdInOrderByDataSolicitacaoDesc(Collection<Long> predicaoIds);
 }

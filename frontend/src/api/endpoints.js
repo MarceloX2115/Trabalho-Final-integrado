@@ -28,6 +28,28 @@ export const api = {
   decidirRevisao: (pedidoId, status) =>
     requisicao(`/revisoes/${pedidoId}/status`, { metodo: 'PUT', corpo: { status } }), // só GESTOR
 
-  // Auditoria (só GESTOR). Os filtros vazios não vão na URL (ver requisicao em cliente.js)
-  auditoria: (filtros) => requisicao('/auditoria/predicoes', { params: filtros }),
+  // Auditoria (só GESTOR). Traduz os filtros da tela para os parâmetros da API, omitindo os vazios,
+  // e converte cada item da página no formato { predicao, assunto, uf, revisao } usado em Auditoria.jsx.
+  // O demandaId é copiado de item.demanda.id porque a tela monta o link da demanda com p.demandaId.
+  auditoria: async (filtros = {}) => {
+    const params = {
+      dataInicio: filtros.inicio,
+      dataFim: filtros.fim,
+      usuarioId: filtros.usuarioId,
+      faixa: filtros.faixa,
+      comRevisao: filtros.comRevisao,
+      size: 200,
+    }
+    Object.keys(params).forEach((chave) => {
+      const valor = params[chave]
+      if (valor === undefined || valor === null || valor === '') delete params[chave]
+    })
+    const pagina = await requisicao('/auditoria/predicoes', { params })
+    return (pagina?.itens || []).map((item) => ({
+      predicao: { ...item, demandaId: item.demanda?.id },
+      assunto: item.demanda?.assunto,
+      uf: item.demanda?.uf,
+      revisao: item.revisao ?? null,
+    }))
+  },
 }

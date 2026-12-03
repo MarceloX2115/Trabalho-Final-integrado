@@ -26,13 +26,13 @@ public record AuditoriaPredicaoResponse(
         @Schema(example = "true") boolean possuiPedidoRevisao,
         @Schema(example = "1") int quantidadePedidosRevisao,
         @Schema(example = "PENDENTE", description = "Status do pedido de revisão mais recente; vazio quando não há pedido")
-        StatusPedidoRevisao statusRevisao
+        StatusPedidoRevisao statusRevisao,
+        @Schema(description = "Pedido de revisão mais recente; null quando não há pedido", nullable = true)
+        RevisaoResponse revisao
 ) {
 
     public static AuditoriaPredicaoResponse de(Predicao predicao, List<FatorPredicao> fatores, List<PedidoRevisao> pedidosMaisRecentesPrimeiro) {
-        StatusPedidoRevisao statusMaisRecente = pedidosMaisRecentesPrimeiro.isEmpty()
-                ? null
-                : pedidosMaisRecentesPrimeiro.getFirst().getStatus();
+        PedidoRevisao maisRecente = pedidosMaisRecentesPrimeiro.isEmpty() ? null : pedidosMaisRecentesPrimeiro.getFirst();
         return new AuditoriaPredicaoResponse(
                 predicao.getId(),
                 predicao.getDataHora(),
@@ -47,7 +47,8 @@ public record AuditoriaPredicaoResponse(
                 DemandaResumo.de(predicao.getDemanda()),
                 !pedidosMaisRecentesPrimeiro.isEmpty(),
                 pedidosMaisRecentesPrimeiro.size(),
-                statusMaisRecente
+                maisRecente == null ? null : maisRecente.getStatus(),
+                maisRecente == null ? null : RevisaoResponse.de(maisRecente)
         );
     }
 }

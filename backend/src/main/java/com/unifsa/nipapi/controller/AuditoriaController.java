@@ -34,7 +34,7 @@ import java.time.LocalDate;
 public class AuditoriaController {
 
     private static final String EXEMPLO_PAGINA = """
-            {"itens":[{"id":12,"dataHora":"2026-12-02T19:45:00","resultado":"NAO_RESOLVIDA","resultadoDescricao":"Risco de a reclamação não ser resolvida na mediação","probabilidade":0.7342,"faixaRisco":"ALTO","principaisFatores":[{"atributo":"assunto","contribuicao":0.21},{"atributo":"tipo_plano","contribuicao":-0.12}],"versaoModelo":"1.0.0","usuarioId":1,"usuarioNome":"Maria Souza","demanda":{"id":3,"assunto":"Cobertura de exame","naturezaNip":"Assistencial","tipoPlano":"Coletivo empresarial","registroOperadora":"123456","uf":"PI","dataAbertura":"2026-08-15"},"possuiPedidoRevisao":true,"quantidadePedidosRevisao":1,"statusRevisao":"PENDENTE"},{"id":11,"dataHora":"2026-12-01T10:02:00","resultado":"RESOLVIDA","resultadoDescricao":"Tendência de a reclamação ser resolvida na mediação","probabilidade":0.2210,"faixaRisco":"BAIXO","principaisFatores":[{"atributo":"uf","contribuicao":-0.09}],"versaoModelo":"1.0.0","usuarioId":1,"usuarioNome":"Maria Souza","demanda":{"id":3,"assunto":"Cobertura de exame","naturezaNip":"Assistencial","tipoPlano":"Coletivo empresarial","registroOperadora":"123456","uf":"PI","dataAbertura":"2026-08-15"},"possuiPedidoRevisao":false,"quantidadePedidosRevisao":0}],"pagina":0,"tamanho":20,"totalItens":2,"totalPaginas":1}""";
+            {"itens":[{"id":12,"dataHora":"2026-12-02T19:45:00","resultado":"NAO_RESOLVIDA","resultadoDescricao":"Risco de a reclamação não ser resolvida na mediação","probabilidade":0.7342,"faixaRisco":"ALTO","principaisFatores":[{"atributo":"assunto","contribuicao":0.21},{"atributo":"tipo_plano","contribuicao":-0.12}],"versaoModelo":"1.0.0","usuarioId":1,"usuarioNome":"Maria Souza","demanda":{"id":3,"assunto":"Cobertura de exame","naturezaNip":"Assistencial","tipoPlano":"Coletivo empresarial","registroOperadora":"123456","uf":"PI","dataAbertura":"2026-08-15"},"possuiPedidoRevisao":true,"quantidadePedidosRevisao":1,"statusRevisao":"PENDENTE","revisao":{"id":7,"predicaoId":12,"demandaId":3,"usuarioId":1,"usuarioNome":"Maria Souza","motivo":"A operadora já apresentou acordo com o beneficiário; o risco parece superestimado.","status":"PENDENTE","dataSolicitacao":"2026-12-02T20:10:00","decididoPorId":null,"decididoPorNome":null,"dataDecisao":null}},{"id":11,"dataHora":"2026-12-01T10:02:00","resultado":"RESOLVIDA","resultadoDescricao":"Tendência de a reclamação ser resolvida na mediação","probabilidade":0.2210,"faixaRisco":"BAIXO","principaisFatores":[{"atributo":"uf","contribuicao":-0.09}],"versaoModelo":"1.0.0","usuarioId":1,"usuarioNome":"Maria Souza","demanda":{"id":3,"assunto":"Cobertura de exame","naturezaNip":"Assistencial","tipoPlano":"Coletivo empresarial","registroOperadora":"123456","uf":"PI","dataAbertura":"2026-08-15"},"possuiPedidoRevisao":false,"quantidadePedidosRevisao":0,"statusRevisao":null,"revisao":null}],"pagina":0,"tamanho":20,"totalItens":2,"totalPaginas":1}""";
     private static final String EXEMPLO_ERRO_400 = """
             {"timestamp":"2026-12-03T09:30:00-03:00","status":400,"erro":"Bad Request","mensagem":"O parâmetro 'faixa' aceita apenas BAIXO, MEDIO, ALTO","caminho":"/auditoria/predicoes"}""";
     private static final String EXEMPLO_ERRO_403 = """
@@ -44,8 +44,8 @@ public class AuditoriaController {
 
     @GetMapping("/predicoes")
     @Operation(summary = "Lista as predições para auditoria",
-            description = "Somente GESTOR. Filtros opcionais e combináveis; ordenação da mais recente para a mais antiga. "
-                    + "Cada item traz a predição, o usuário, a demanda e a situação do pedido de revisão mais recente.")
+            description = "Somente GESTOR. Filtros opcionais e combináveis (período, usuário, faixa e existência de pedido de revisão); ordenação da mais recente para a mais antiga. "
+                    + "Cada item traz a predição, o usuário, a demanda e o pedido de revisão mais recente (campo revisao).")
     @ApiResponse(responseCode = "200", description = "Página de predições", content = @Content(
             schema = @Schema(implementation = PaginaResponse.class), examples = @ExampleObject(value = EXEMPLO_PAGINA)))
     @ApiResponse(responseCode = "400", description = "Filtro ou paginação inválidos", content = @Content(
@@ -61,11 +61,13 @@ public class AuditoriaController {
             @RequestParam(required = false) Long usuarioId,
             @Parameter(description = "Faixa de risco", schema = @Schema(allowableValues = {"BAIXO", "MEDIO", "ALTO"}))
             @RequestParam(required = false) String faixa,
+            @Parameter(description = "true: só predições com pedido de revisão; false: só sem pedido")
+            @RequestParam(required = false) Boolean comRevisao,
             @Parameter(description = "Número da página, começando em 0", example = "0")
             @RequestParam(defaultValue = "0") int page,
-            @Parameter(description = "Itens por página, de 1 a 100", example = "20")
+            @Parameter(description = "Itens por página, de 1 a 200", example = "20")
             @RequestParam(defaultValue = "20") int size,
             @AuthenticationPrincipal UsuarioAutenticado usuario) {
-        return auditoriaService.listarPredicoes(dataInicio, dataFim, usuarioId, faixa, page, size, usuario);
+        return auditoriaService.listarPredicoes(dataInicio, dataFim, usuarioId, faixa, comRevisao, page, size, usuario);
     }
 }

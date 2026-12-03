@@ -9,6 +9,8 @@ import com.unifsa.nipapi.exception.RequisicaoInvalidaException;
 import com.unifsa.nipapi.repository.PedidoRevisaoRepository;
 import com.unifsa.nipapi.repository.PredicaoRepository;
 import com.unifsa.nipapi.security.UsuarioAutenticado;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -28,7 +30,7 @@ import java.util.stream.Collectors;
 public class AuditoriaService {
 
     private static final List<String> FAIXAS_VALIDAS = List.of("BAIXO", "MEDIO", "ALTO");
-    private static final int TAMANHO_MAXIMO_PAGINA = 100;
+    private static final int TAMANHO_MAXIMO_PAGINA = 200;
 
     private final PredicaoRepository predicaoRepository;
     private final PedidoRevisaoRepository pedidoRevisaoRepository;
@@ -36,7 +38,7 @@ public class AuditoriaService {
 
     @Transactional(readOnly = true)
     public PaginaResponse<AuditoriaPredicaoResponse> listarPredicoes(LocalDate dataInicio, LocalDate dataFim, Long usuarioId,
-                                                                    String faixa, int pagina, int tamanho,
+                                                                    String faixa, Boolean comRevisao, int pagina, int tamanho,
                                                                     UsuarioAutenticado usuarioAutenticado) {
         if (!usuarioAutenticado.isGestor()) {
             throw new AcessoNegadoException("Somente usuários com perfil GESTOR podem acessar a auditoria");
@@ -48,7 +50,7 @@ public class AuditoriaService {
         String faixaNormalizada = normalizarFaixa(faixa);
 
         Specification<Predicao> filtros = Specification.allOf(
-                aPartirDe(dataInicio), ate(dataFim), doUsuario(usuarioId), daFaixa(faixaNormalizada));
+                aPartirDe(dataInicio), ate(dataFim), doUsuario(usuarioId), daFaixa(faixaNormalizada), comPedidoDeRevisao(comRevisao));
         Sort maisRecentesPrimeiro = Sort.by(Sort.Order.desc("dataHora"), Sort.Order.desc("id"));
         Page<Predicao> resultado = predicaoRepository.findAll(filtros, PageRequest.of(pagina, tamanho, maisRecentesPrimeiro));
 
@@ -104,6 +106,18 @@ public class AuditoriaService {
         return usuarioId == null
                 ? Specification.unrestricted()
                 : (raiz, consulta, cb) -> cb.equal(raiz.get("usuario").get("id"), usuarioId);
+    }
+
+    private static Specification<Predicao> comPedidoDeRevisao(Boolean comRevisao) {
+        if (comRevisao == null) {
+            return Specification.unrestricted();
+        }
+        return (raiz, consulta, cb) -> {
+            Subquery<Long> pedidos = consulta.subquery(Long.class);
+            Root<PedidoRevisao> pedido = pedidos.from(PedidoRevisao.class);
+            pedidos.select(pedido.get("id")).where(cb.equal(pedido.get("predicao"), raiz));
+            return comRevisao ? cb.exists(pedidos) : cb.not(cb.exists(pedidos));
+        };
     }
 
     private static Specification<Predicao> daFaixa(String faixa) {
