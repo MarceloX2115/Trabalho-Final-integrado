@@ -1,46 +1,182 @@
 {
   "DT_ABERTURA_DEMANDA": {
     "tipo": "string (YYYY-MM-DD)",
-    "obrigatorio": true
+    "obrigatorio": true,
+    "valores_validos": "data de 2025 (AAAA-MM-DD); o modelo usa apenas o mês (1 a 12)"
   },
   "FORMA_CONTATO_ANS": {
     "tipo": "string",
-    "obrigatorio": true
+    "obrigatorio": true,
+    "valores_validos": [
+      "Carta/Ofício",
+      "Chat",
+      "Despacho",
+      "E-Mail",
+      "Nenhum",
+      "Outros",
+      "Ouvidoria",
+      "Pessoal",
+      "Representação",
+      "Site",
+      "Telefone",
+      "Telefone - Ativo"
+    ]
   },
   "ASSUNTO": {
     "tipo": "string",
-    "obrigatorio": true
+    "obrigatorio": true,
+    "valores_validos": [
+      "Produto ou Plano >> Cobertura >> Carência",
+      "Produto ou Plano >> Cobertura >> Doença ou Lesão Preexistente, CPT e Agravo",
+      "Produto ou Plano >> Cobertura >> Prazos Máximos para Atendimento",
+      "Produto ou Plano >> Cobertura >> Rede de Atendimento (rede conveniada)",
+      "Produto ou Plano >> Cobertura >> Reembolso",
+      "Produto ou Plano >> Cobertura >> Regras para Acesso aos Atendimentos",
+      "Produto ou Plano >> Cobertura >> Rol de Procedimentos e Cobertura Contratual",
+      "Produto ou Plano >> Contratos e Regulamentos >> Adaptação ou Migração Contratual",
+      "Produto ou Plano >> Contratos e Regulamentos >> Contratação/Adesão e Vigência Contratual",
+      "Produto ou Plano >> Contratos e Regulamentos >> Coparticipação e Franquia",
+      "Produto ou Plano >> Contratos e Regulamentos >> Demitidos, Exonerados e Aposentados",
+      "Produto ou Plano >> Contratos e Regulamentos >> Documentos/Informações Obrigatórias ao Consumidor",
+      "Produto ou Plano >> Contratos e Regulamentos >> Inclusão de Dependentes do Consumidor",
+      "Produto ou Plano >> Contratos e Regulamentos >> Itens Obrigatórios e Cláusulas Contratuais",
+      "Produto ou Plano >> Contratos e Regulamentos >> Portabilidade de Carências",
+      "Produto ou Plano >> Contratos e Regulamentos >> Suspensão e Rescisão Contratuais",
+      "Produto ou Plano >> Mensalidades e Reajustes >> Mensalidade ou Outras Cobranças",
+      "Produto ou Plano >> Mensalidades e Reajustes >> Reajuste por Mudança de Faixa Etária",
+      "Produto ou Plano >> Mensalidades e Reajustes >> Reajuste por Variação de Custos"
+    ]
   },
   "REGISTRO_OPERADORA": {
     "tipo": "string/int",
-    "obrigatorio": false
+    "obrigatorio": false,
+    "valores_validos": "registro ANS da operadora (código numérico); operadoras com menos de 100 demandas no treino são agrupadas"
   },
   "MODALIDADE_OPERADORA": {
     "tipo": "string",
-    "obrigatorio": false
+    "obrigatorio": false,
+    "valores_validos": [
+      "Administradora de Benefícios",
+      "Autogestão",
+      "Cooperativa Médica",
+      "Cooperativa odontológica",
+      "Filantropia",
+      "Medicina de Grupo",
+      "Odontologia de Grupo",
+      "Seguradora",
+      "Seguradora Especializada em Saúde"
+    ]
   },
   "TIPO_PLANO_CONTRATADO": {
     "tipo": "string",
-    "obrigatorio": false
+    "obrigatorio": false,
+    "valores_validos": [
+      "Coletivo Empresarial",
+      "Coletivo por Adesão",
+      "Individual ou Familiar"
+    ]
   },
   "EPOCA_ADESAO_PLANO": {
     "tipo": "string",
-    "obrigatorio": false
+    "obrigatorio": false,
+    "valores_validos": [
+      "ANTERIOR A 1999",
+      "NÃO INFORMADO",
+      "POSTERIOR A 1999"
+    ]
   },
   "TIPOS_COBERTURAS_CONTRATADAS": {
     "tipo": "string",
-    "obrigatorio": false
+    "obrigatorio": false,
+    "valores_validos": [
+      "Ambulatorial (A)",
+      "Ambulatorial + Hospitalar c/ Obstetrícia (A) + (H) + (OB)",
+      "Ambulatorial + Hospitalar c/ Obstetrícia + Odontológico (A) + (H) + (OB) + (O)",
+      "Ambulatorial + Hospitalar s/ Obstetrícia (A) + (H)",
+      "Ambulatorial + Hospitalar s/ Obstetrícia + Odontológico (A) + (H) + (O)",
+      "Ambulatorial + Odontológico (A) + (O)",
+      "Hospitalar c/ Obstetrícia + Odontológico (H) + (OB) + (O)",
+      "Hospitalar com obstetrícia (H) + (OB)",
+      "Hospitalar s/ Obstetrícia + Odontológico (H) + (O)",
+      "Hospitalar sem obstetrícia (H)",
+      "Não Informada (Demanda da Ouvidoria)",
+      "Odontológico (O)",
+      "Referência",
+      "Segmentação pode variar"
+    ]
   },
   "UF_BENEFICIARIO": {
     "tipo": "string (UF)",
-    "obrigatorio": false
+    "obrigatorio": false,
+    "valores_validos": [
+      "AC",
+      "AL",
+      "AM",
+      "AP",
+      "BA",
+      "CE",
+      "DF",
+      "ES",
+      "GO",
+      "MA",
+      "MG",
+      "MS",
+      "MT",
+      "PA",
+      "PB",
+      "PE",
+      "PI",
+      "PR",
+      "RJ",
+      "RN",
+      "RO",
+      "RR",
+      "RS",
+      "SC",
+      "SE",
+      "SP",
+      "TO"
+    ]
   },
   "UF_LOCAL_ATENDIMENTO": {
     "tipo": "string (UF)",
-    "obrigatorio": false
+    "obrigatorio": false,
+    "valores_validos": [
+      "AC",
+      "AL",
+      "AM",
+      "AP",
+      "BA",
+      "CE",
+      "DF",
+      "ES",
+      "GO",
+      "MA",
+      "MG",
+      "MS",
+      "MT",
+      "PA",
+      "PB",
+      "PE",
+      "PI",
+      "PR",
+      "RJ",
+      "RN",
+      "RO",
+      "RR",
+      "RS",
+      "SC",
+      "SE",
+      "SP",
+      "TO"
+    ]
   },
   "NATUREZA_NIP": {
     "tipo": "string (Assistencial/Não Assistencial)",
-    "obrigatorio": false
+    "obrigatorio": false,
+    "valores_validos": [
+      "Assistencial",
+      "Não Assistencial"
+    ]
   }
 }
