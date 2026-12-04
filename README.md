@@ -14,7 +14,7 @@ Trabalho Final Integrado — Inteligência Artificial · Governança de Dados ·
 | [Front-end](frontend/README.md) | Aplicação web |
 | [Serviço do modelo](model-service/README.md) | Contrato do `/predict` |
 
-**Demonstração em vídeo:** ⟨link do vídeo⟩
+**Demonstração em vídeo:** [](https://youtu.be/waIPEJMdohM)
 
 ---
 
